@@ -296,13 +296,13 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 /* ---------- data ---------- */
 var CHARS=[
  {id:0,name:'Sikander',price:0,perk:'Seedha saada hero',pk:{},look:{skin:'#f0bf94',hair:'#14100d',top:'#1f9fe0',bot:'#f5e9cf',shoe:'#fff',hat:'none',ex:'none',long:1}},
- {id:1,name:'Chai Wala Chacha',price:1500,perk:'Har note par 10% zyada paisa',pk:{note:1.1},look:{skin:'#d9a273',hair:'#cfcfcf',top:'#a0612b',bot:'#efe6d2',shoe:'#5a3a20',hat:'topi',hatCol:'#fff',ex:'apron',long:1}},
- {id:2,name:'Raza Cricketer',price:3500,perk:'Jump 20% oonchi',pk:{jump:1.2},look:{skin:'#e0a679',hair:'#1b1411',top:'#ffffff',bot:'#ffffff',shoe:'#e8e8e8',hat:'cap',hatCol:'#0d8a3c',ex:'pads',long:0}},
- {id:3,name:'Hira Student',price:4500,perk:'Chumbak 3 second zyada',pk:{magnet:3},look:{skin:'#f1c6a0',hair:'#1a0f0c',top:'#ff7fb0',bot:'#27408b',shoe:'#fff',hat:'hair',ex:'bag',long:0}},
- {id:4,name:'Ustaad Rickshaw',price:6500,perk:'Rickshaw 5 second zyada chalti hai',pk:{rick:5},look:{skin:'#c98d5d',hair:'#111',top:'#c4b058',bot:'#3a3a3a',shoe:'#222',hat:'cap',hatCol:'#c4b058',ex:'none',long:0}},
- {id:5,name:'Bashir Trucker',price:9000,perk:'Run shield ke saath shuru',pk:{shield0:1},look:{skin:'#b97a4d',hair:'#111',top:'#ff7a1c',bot:'#244a8a',shoe:'#1b1b1b',hat:'cap',hatCol:'#222',ex:'vest',long:0}},
- {id:6,name:'Dulha Raja',price:12000,perk:'Run double paisa ke saath shuru',pk:{x20:10},look:{skin:'#f0bf94',hair:'#111',top:'#e8b53a',bot:'#fff4dc',shoe:'#c68a00',hat:'turban',hatCol:'#d2145a',ex:'garland',long:1}},
- {id:7,name:'Pehalwan Gama',price:20000,perk:'Har note par 25% zyada paisa',pk:{note:1.25},look:{skin:'#c98d5d',hair:'#c98d5d',top:'#c98d5d',bot:'#c01d2e',shoe:'#3a2410',hat:'bald',ex:'wide',long:0}}
+ {id:1,name:'Chai Wala Chacha',price:5000,perk:'Har note par 10% zyada paisa',pk:{note:1.1},look:{skin:'#d9a273',hair:'#cfcfcf',top:'#a0612b',bot:'#efe6d2',shoe:'#5a3a20',hat:'topi',hatCol:'#fff',ex:'apron',long:1}},
+ {id:2,name:'Raza Cricketer',price:12000,perk:'Jump 20% oonchi',pk:{jump:1.2},look:{skin:'#e0a679',hair:'#1b1411',top:'#ffffff',bot:'#ffffff',shoe:'#e8e8e8',hat:'cap',hatCol:'#0d8a3c',ex:'pads',long:0}},
+ {id:3,name:'Hira Student',price:15000,perk:'Chumbak 3 second zyada',pk:{magnet:3},look:{skin:'#f1c6a0',hair:'#1a0f0c',top:'#ff7fb0',bot:'#27408b',shoe:'#fff',hat:'hair',ex:'bag',long:0}},
+ {id:4,name:'Ustaad Rickshaw',price:20000,perk:'Rickshaw 5 second zyada chalti hai',pk:{rick:5},look:{skin:'#c98d5d',hair:'#111',top:'#c4b058',bot:'#3a3a3a',shoe:'#222',hat:'cap',hatCol:'#c4b058',ex:'none',long:0}},
+ {id:5,name:'Bashir Trucker',price:30000,perk:'Run shield ke saath shuru',pk:{shield0:1},look:{skin:'#b97a4d',hair:'#111',top:'#ff7a1c',bot:'#244a8a',shoe:'#1b1b1b',hat:'cap',hatCol:'#222',ex:'vest',long:0}},
+ {id:6,name:'Dulha Raja',price:40000,perk:'Run double paisa ke saath shuru',pk:{x20:10},look:{skin:'#f0bf94',hair:'#111',top:'#e8b53a',bot:'#fff4dc',shoe:'#c68a00',hat:'turban',hatCol:'#d2145a',ex:'garland',long:1}},
+ {id:7,name:'Pehalwan Gama',price:60000,perk:'Har note par 25% zyada paisa',pk:{note:1.25},look:{skin:'#c98d5d',hair:'#c98d5d',top:'#c98d5d',bot:'#c01d2e',shoe:'#3a2410',hat:'bald',ex:'wide',long:0}}
 ];
 var MAPS=[
  {n:'Karachi',sub:'Roshniyon ka sheher',sky:['#ff8a5c','#ffe0a0'],sun:'#fff1b8',sx:.72,g1:'#e8cf94',g2:'#dfc386',r1:'#4a4d55',r2:'#43464e',curb:['#fff','#d33'],bld:['#c9b79a','#b6a384','#9fb3b8','#d8c5a0'],lm:'karachi',bus:['#1c9be0','#e8453c','#2ecc71'],sign:'CHAI PARATHA',fog:'#ffd9a0'},
@@ -319,8 +319,8 @@ var BOOSTS={
  shoe:{n:'Uchal Joota',d:'Bohat oonchi jump',base:9,col:'#34d27b',g:'J'}
 };
 var BKEYS=['magnet','shield','x2','jet','shoe'];
-var UP_COST=[0,500,1000,1800,3000];
-var RICK_PACKS=[{n:1,p:600},{n:3,p:1500},{n:6,p:2800}];
+var UP_COST=[0,1500,3000,5500,9000];
+var RICK_PACKS=[{n:1,p:2000},{n:3,p:5000},{n:6,p:9000}];
 var EVENTS=[
  {n:'Double Note Dhamaka',d:'Har note ka double paisa',note:2,score:1,pick:1,rain:0,night:0},
  {n:'Cricket Fever',d:'Double score aur zyada boosts',note:1,score:2,pick:2,rain:0,night:0},
