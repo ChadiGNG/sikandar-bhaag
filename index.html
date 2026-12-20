@@ -173,6 +173,10 @@ p{margin:0}
 .newl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;text-align:left}
 .newl li{background:#0004;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.3;font-weight:600}
 .newl li b{display:block;color:var(--gold);font-family:var(--display);font-weight:400;font-size:14px;margin-bottom:2px}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:10px 0;border-bottom:1px solid var(--line);font-weight:700;font-size:15px}
+.setrow.col{flex-direction:column;align-items:stretch;gap:8px}
+.setrow .tabs{margin:0}
+.setrow small{font-weight:600;font-size:12px;color:var(--muted)}
 @keyframes ban{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.06)}20%{transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
 #tut{position:absolute;left:24px;right:24px;bottom:22%;background:#000c;border:2px solid var(--gold);border-radius:18px;padding:12px 16px;text-align:center;font-weight:800;pointer-events:none;transition:opacity .5s}
 .sheet{position:absolute;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -194,6 +198,7 @@ p{margin:0}
     <div class="lft"><div class="wallet" aria-label="Aapke paise"><span class="rs">Rs</span><b id="money">0</b></div><div class="wallet chaiw" aria-label="Aapki chai"><span class="rs">Chai</span><b id="chaiN">0</b></div></div>
     <div class="who"><span id="whoName">Player</span>
       <button class="ibtn" id="sndBtn" aria-label="Awaaz on off"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="sndWave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+      <button class="ibtn" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
   </header>
 
@@ -278,6 +283,18 @@ p{margin:0}
       <p class="muted" id="updTx"></p>
       <button class="btn" id="updYes">Update karo</button>
       <button class="btn ghost" id="updNo">Baad mein</button>
+    </div>
+  </div>
+  <div id="setUI" class="sheet" hidden style="z-index:62" role="dialog" aria-label="Settings">
+    <div class="box" style="max-height:86%;overflow-y:auto">
+      <div class="big">Settings</div>
+      <div class="setrow"><span>Awaaz</span><button class="btn ghost sm" id="setSnd">On</button></div>
+      <div class="setrow col"><span>Graphics</span>
+        <div class="tabs" id="setGfx" role="tablist"><button role="tab" data-g="auto">Auto</button><button role="tab" data-g="low">Low</button><button role="tab" data-g="high">High</button></div>
+        <small id="setGfxTx"></small></div>
+      <div class="setrow"><span id="setName">Player</span><button class="btn ghost sm" id="setNameBtn">Naam badlo</button></div>
+      <div class="setrow"><span id="setVer">Version</span><button class="btn ghost sm" id="setNew">Naya kya hai</button></div>
+      <button class="btn" id="setClose" style="margin-top:12px">Band karo</button>
     </div>
   </div>
   <div id="newUI" class="sheet" hidden style="z-index:65" role="dialog" aria-label="Naya kya hai">
@@ -365,7 +382,7 @@ p{margin:0}
 <script>
 (function(){
 'use strict';
-var BUILD='2026.12.19.05';
+var BUILD='2026.12.20.07';
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var fmt=function(n){return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')};
@@ -694,11 +711,14 @@ function landmark(c,type,x,b,z){
 }
 
 /* ---------- canvas + geometry ---------- */
-var QUAL=(function(){try{var q=parseFloat(localStorage.getItem('bsb_q'));return q>=0.5&&q<=1?q:1}catch(e){return 1}})();
+var GFX=(function(){try{return localStorage.getItem('bsb_gfx')||'auto'}catch(e){return 'auto'}})();
+var CAP30=(function(){try{return GFX==='low'||(GFX==='auto'&&localStorage.getItem('bsb_cap')==='1')}catch(e){return GFX==='low'}})();
+var QUAL=(function(){try{if(GFX==='low')return 0.5;if(GFX==='high')return 1;var q=parseFloat(localStorage.getItem('bsb_q'));if(q>=0.4&&q<=1)return q;var weak=(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);return weak?0.7:1}catch(e){return 1}})();
+var LOWFX=QUAL<0.8;
 var cv=$('#cv'),ctx=cv.getContext('2d'),W=360,H=640,DPR=1,HY=190,GY=560,LW=100,F=14;
 function resize(){
   var r=cv.getBoundingClientRect();if(!r.width)return;
-  DPR=Math.min(2,window.devicePixelRatio||1)*QUAL;W=r.width;H=r.height;
+  DPR=Math.min(2,window.devicePixelRatio||1)*QUAL;LOWFX=QUAL<0.8;W=r.width;H=r.height;
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   HY=H*0.30;GY=H*0.88;LW=W*0.285;
 }
@@ -849,7 +869,7 @@ window.addEventListener('keydown',function(e){
 document.addEventListener('visibilitychange',function(){if(document.hidden&&inGame&&G&&G.alive)setPause(true)});
 
 /* ---------- update ---------- */
-function burst(x,y,col,n,sp){for(var i=0;i<n;i++)G.part.push({x:x,y:y,vx:rnd(-1,1)*(sp||160),vy:rnd(-1.2,.2)*(sp||160),l:rnd(.35,.8),c:col,r:rnd(2,5)})}
+function burst(x,y,col,n,sp){if(LOWFX)n=Math.ceil(n/2);for(var i=0;i<n;i++)G.part.push({x:x,y:y,vx:rnd(-1,1)*(sp||160),vy:rnd(-1.2,.2)*(sp||160),l:rnd(.35,.8),c:col,r:rnd(2,5)})}
 function update(dt){
   var g=G;
   if(!g.alive){
@@ -980,7 +1000,7 @@ function drawSky(m){
   }
   ctx.drawImage(skyBk,-30,-30,W+60,HY+64);
   ctx.fillStyle=EV.night?'rgba(255,255,255,.12)':'rgba(255,255,255,.35)';
-  for(var i=0;i<3;i++){var cx=((i*W*0.55+G.t*7+G.clouds*13)%(W+200))-100,cy=HY*(0.2+0.18*i);ctx.beginPath();ctx.ellipse(cx,cy,48,13,0,0,6.283);ctx.ellipse(cx+28,cy-8,30,12,0,0,6.283);ctx.fill()}
+  for(var i=0;i<(LOWFX?0:3);i++){var cx=((i*W*0.55+G.t*7+G.clouds*13)%(W+200))-100,cy=HY*(0.2+0.18*i);ctx.beginPath();ctx.ellipse(cx,cy,48,13,0,0,6.283);ctx.ellipse(cx+28,cy-8,30,12,0,0,6.283);ctx.fill()}
   ctx.drawImage(skyFr,-30,-30,W+60,HY+64);
 }
 function drawGround(m){
@@ -1153,8 +1173,8 @@ function render(){
   // particles
   for(i=0;i<g.part.length;i++){var pp=g.part[i];ctx.globalAlpha=Math.max(0,Math.min(1,pp.l*2));ctx.fillStyle=pp.c;ctx.fillRect(pp.x,pp.y,pp.r,pp.r)}
   ctx.globalAlpha=1;
-  if(EV.rain){ctx.strokeStyle='rgba(200,225,255,.45)';ctx.lineWidth=1.5;ctx.beginPath();for(i=0;i<70;i++){var rx=(hash(i)%1000)/1000*W,ry=((hash(i+99)%1000)/1000*H+g.t*900+i*37)%H;ctx.moveTo(rx,ry);ctx.lineTo(rx-4,ry+16)}ctx.stroke();ctx.fillStyle='rgba(30,50,80,.18)';ctx.fillRect(0,0,W,H)}
-  if(EV.night){var vg=ctx.createRadialGradient(W/2,H*0.7,H*0.1,W/2,H*0.7,H*0.75);vg.addColorStop(0,'rgba(0,0,30,0)');vg.addColorStop(1,'rgba(0,0,30,.5)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H)}
+  if(EV.rain){ctx.strokeStyle='rgba(200,225,255,.45)';ctx.lineWidth=1.5;ctx.beginPath();for(i=0;i<(LOWFX?28:70);i++){var rx=(hash(i)%1000)/1000*W,ry=((hash(i+99)%1000)/1000*H+g.t*900+i*37)%H;ctx.moveTo(rx,ry);ctx.lineTo(rx-4,ry+16)}ctx.stroke();ctx.fillStyle='rgba(30,50,80,.18)';ctx.fillRect(0,0,W,H)}
+  if(EV.night&&!LOWFX){var vg=ctx.createRadialGradient(W/2,H*0.7,H*0.1,W/2,H*0.7,H*0.75);vg.addColorStop(0,'rgba(0,0,30,0)');vg.addColorStop(1,'rgba(0,0,30,.5)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H)}
   if(g.v>26){ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=2;ctx.beginPath();for(i=0;i<10;i++){var sx=(hash(i+300)%1000)/1000*W,sy=H*0.45+((hash(i+700)%1000)/1000)*H*0.5;ctx.moveTo(sx,sy);ctx.lineTo(sx+(sx-W/2)*0.12,sy+26)}ctx.stroke()}
   if(g.fade>0){ctx.fillStyle='rgba(255,255,255,'+(g.fade*0.85)+')';ctx.fillRect(0,0,W,H)}
   if(!g.alive){ctx.fillStyle='rgba(255,40,40,'+Math.max(0,0.35-g.deadT*0.4)+')';ctx.fillRect(0,0,W,H)}
@@ -1404,15 +1424,40 @@ function drawPreview(ts){
   drawChar(c,CHARS[S.sel],w/2,h*0.86,h*0.74,ts/110,'run');
 }
 var frameErr=0;
+function gfxLabel(){return GFX==='low'?'Graphics: Low (smooth)':GFX==='high'?'Graphics: High':'Graphics: Auto'}
+function setGfx(m){
+  GFX=m;try{localStorage.setItem('bsb_gfx',m)}catch(e){}
+  if(m==='low'){QUAL=.5;CAP30=true}
+  else if(m==='high'){QUAL=1;CAP30=false;try{localStorage.removeItem('bsb_cap')}catch(e){}}
+  else{QUAL=1;CAP30=false;try{localStorage.removeItem('bsb_q');localStorage.removeItem('bsb_cap')}catch(e){}}
+  fAcc=0;fN=0;resize();if(typeof syncSet==='function')syncSet();
+}
+var GFX_TX={auto:'Phone ke hisaab se khud quality set hoti hai.',low:'Slow phone ke liye. Game smooth chalegi.',high:'Sabse achhi quality.'};
+function syncSet(){
+  $('#setSnd').textContent=S.snd?'On':'Off';
+  $('#setName').textContent='Naam: '+(S.name||'Player');
+  $('#setVer').textContent=(typeof BUILD!=='undefined')?'Version '+BUILD:'Version';
+  $('#setNew').hidden=(typeof showWhats!=='function');
+  [].forEach.call(document.querySelectorAll('#setGfx button'),function(b){b.setAttribute('aria-selected',b.getAttribute('data-g')===GFX?'true':'false')});
+  $('#setGfxTx').textContent=GFX_TX[GFX]||'';
+}
+$('#setBtn').addEventListener('click',function(){syncSet();$('#setUI').hidden=false});
+$('#setClose').addEventListener('click',function(){$('#setUI').hidden=true});
+$('#setUI').addEventListener('click',function(e){if(e.target===this)this.hidden=true});
+$('#setSnd').addEventListener('click',function(){$('#sndBtn').click();syncSet()});
+[].forEach.call(document.querySelectorAll('#setGfx button'),function(b){b.addEventListener('click',function(){setGfx(b.getAttribute('data-g'))})});
+$('#setNameBtn').addEventListener('click',function(){$('#setUI').hidden=true;askName(false)});
+$('#setNew').addEventListener('click',function(){$('#setUI').hidden=true;if(typeof showWhats==='function')showWhats(true)});
 var fAcc=0,fN=0,sdt=0;
 function frame(ts){
   requestAnimationFrame(frame);
+  if(CAP30&&inGame&&ts-last<29)return;
   var raw=Math.min(0.05,(ts-last)/1000||0.016);last=ts;
   sdt=sdt?sdt+(raw-sdt)*0.4:raw;
   var dt=sdt;
   if(inGame&&!paused&&G&&G.alive){
     fAcc+=raw;fN++;
-    if(fN>=90){var avg=fAcc/fN;fAcc=0;fN=0;if(avg>0.026&&QUAL>0.55){QUAL=Math.max(0.55,QUAL-0.15);try{localStorage.setItem('bsb_q',String(QUAL))}catch(e){}resize()}}
+    if(fN>=90){var avg=fAcc/fN;fAcc=0;fN=0;if(GFX==='auto'){if(avg>0.026&&QUAL>0.4){QUAL=Math.max(0.4,QUAL-0.15);try{localStorage.setItem('bsb_q',String(QUAL))}catch(e){}resize()}else if(avg>0.042&&QUAL<=0.4&&!CAP30){CAP30=true;try{localStorage.setItem('bsb_cap','1')}catch(e){}}}}
   }else{fAcc=0;fN=0}
   try{
     if(inGame){if(!paused&&G)update(dt);if(G)render()}
@@ -1427,13 +1472,7 @@ setInterval(function(){try{if(!inGame&&(cur==='event'||cur==='home')){if(cur==='
 
 /* ---------- auto update ---------- */
 var WHATS_NEW=[
- ['Boss fight','Kabhi kabhi Boss aata hai. Uski chappal aur bhaari cheezon se bacho, jeeto aur inaam lo.'],
- ['Biryani multiplier','Track par Biryani uthao, score x6 tak barhta hai.'],
- ['Chai','Chai track par milti hai. Crash ke baad Revive aur Rickshaw ke kaam aati hai.'],
- ['Random gifts','Pakistani cheezon ke gifts: biryani, jalebi, nihari aur Sone Ka Tamgha.'],
- ['10 naye shehar','Peshawar, Quetta, Faisalabad, Rawalpindi, Sialkot, Murree, Gwadar, Hunza, Sukkur aur Swat.'],
- ['8 naye characters','Pathan Khan, Dhol Wala, Fauji Jawan, Dulhan, Baloch Sardar aur aur.'],
- ['Behtar game','Animation smooth, auto update popup aur kuch fixes.']
+ ['Settings','Upar kone mein naya Settings (gear) button. Isme Awaaz, Graphics, Naam badlo aur Naya kya hai sab ek jagah hain.']
 ];
 function seenGet(){try{return localStorage.getItem('bsb_seen')}catch(e){return null}}
 function seenSet(){try{localStorage.setItem('bsb_seen',BUILD)}catch(e){}}
