@@ -452,7 +452,7 @@ p{margin:0}
 <script>
 (function(){
 'use strict';
-var BUILD='2026.12.21.09';
+var BUILD='2026.12.21.10';
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var fmt=function(n){return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')};
@@ -2003,7 +2003,7 @@ function avatarEl(p,name,sz){
   return d;
 }
 function pickPfp(file){
-  if(!file||!/^image\//.test(file.type)){toast('Sirf photo chuno');return}
+  if(!file||(file.type&&!/^image\//.test(file.type))){toast('Sirf photo chuno');return}
   var url=URL.createObjectURL(file),im=new Image();
   im.onload=function(){
     try{
