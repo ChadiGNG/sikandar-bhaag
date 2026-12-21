@@ -45,8 +45,29 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ibtn svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 main{flex:1;min-height:0;position:relative}
 .view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:8px 16px 20px;-webkit-overflow-scrolling:touch}
-.nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px 8px;background:#06201b;border-top:2px solid var(--line)}
-.nav button{background:none;border:0;border-radius:12px;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-weight:700;font-size:12px}
+.pin{text-align:left!important;font-size:16px!important;padding:9px 12px!important}
+.perr{color:#ff8a8a;font-weight:700;font-size:13px;min-height:0;margin:0}
+.pfh{display:flex;align-items:center;gap:14px}
+.pfh .pfi{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pfh .pfi b{font-family:var(--display);font-weight:400;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfh .pfi small{color:var(--muted)}
+.pfpBtn.big{width:84px;height:84px;flex:none}
+#v-prof .card{margin-bottom:12px}
+#v-prof h3{margin-bottom:4px}
+.podium{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;align-items:end;margin:6px 0 14px}
+.pd{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;text-align:center}
+.pd .pdn{font-weight:800;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd .pdv{font-family:var(--display);font-size:12px;color:var(--gold);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdb{width:100%;border-radius:12px 12px 0 0;display:grid;place-items:center;font-family:var(--display);font-size:28px;color:#3a1500}
+.p1 .pdb{height:92px;background:linear-gradient(#ffd25a,#e0a21a)}
+.p2 .pdb{height:68px;background:linear-gradient(#e6ebef,#a9b4bd)}
+.p3 .pdb{height:50px;background:linear-gradient(#e0a070,#a8672e)}
+.p1 .av{box-shadow:0 0 0 3px #ffc928}.p2 .av{box-shadow:0 0 0 3px #cdd5db}.p3 .av{box-shadow:0 0 0 3px #c98a52}
+.pd.me .pdn{color:var(--gold)}
+.pd.empty .pdb{opacity:.3}
+.pd svg{display:block}
+.nav{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:6px 8px;background:#06201b;border-top:2px solid var(--line)}
+.nav button{background:none;border:0;border-radius:12px;padding:6px 0 4px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-weight:700;font-size:12px}
 .nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nav button[aria-current="page"]{color:var(--gold);background:var(--panel)}
 h2{font-family:var(--display);font-weight:400;font-size:22px;margin:6px 0 10px;letter-spacing:.02em;text-wrap:balance}
@@ -284,6 +305,7 @@ p{margin:0}
     <section id="v-chars" class="view" hidden></section>
     <section id="v-event" class="view" hidden></section>
     <section id="v-board" class="view" hidden></section>
+    <section id="v-prof" class="view" hidden></section>
   </main>
 
   <nav class="nav" aria-label="Menu">
@@ -292,6 +314,7 @@ p{margin:0}
     <button data-v="chars"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M5 21v-3a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v3"/></svg>Log</button>
     <button data-v="event"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Event</button>
     <button data-v="board"><svg viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0V4z"/><path d="M8 6H4v2a3 3 0 0 0 4 2.8M16 6h4v2a3 3 0 0 1-4 2.8M12 14v4M8 20h8"/></svg>Board</button>
+    <button data-v="prof"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>Profile</button>
   </nav>
 
   <div id="a2hs" class="a2hs" hidden role="dialog" aria-label="Home screen par add karo">
@@ -429,7 +452,7 @@ p{margin:0}
 <script>
 (function(){
 'use strict';
-var BUILD='2026.12.21.06';
+var BUILD='2026.12.21.09';
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var fmt=function(n){return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')};
@@ -465,9 +488,9 @@ var CHARS=[
  {id:13,name:'Dulhan',price:55000,perk:'Rickshaw 8 second zyada chalti hai',pk:{rick:8},look:{skin:'#f0bf94',hair:'#14100d',top:'#c4122f',bot:'#c4122f',shoe:'#e8b53a',hat:'hair',ex:'dupatta',long:1}},
  {id:14,name:'Fauji Jawan',price:80000,perk:'Har run mein ek muft revive',pk:{revive0:1},look:{skin:'#e0a679',hair:'#111111',top:'#5b6b3a',bot:'#4e5c32',shoe:'#1b1b1b',hat:'helmet',hatCol:'#4a5d3a',ex:'camo',long:0}},
  {id:15,name:'Baloch Sardar',price:90000,perk:'Har note par 40% zyada paisa',pk:{note:1.4},look:{skin:'#c98d5d',hair:'#1a1a1a',top:'#efe9d8',bot:'#efe9d8',shoe:'#6b4a2a',hat:'pagri',hatCol:'#f4f1e8',ex:'sash',long:1}},
- {id:16,name:'Farhan Developer',price:70000,perk:'Hack: har 20 second mein chumbak khud on. Notes 15% zyada',pk:{magnet:5,note:1.15,hack:20},look:{skin:'#e0a679',hair:'#1b1411',top:'#3b3f5c',bot:'#2a3a5a',shoe:'#ffffff',hat:'headphones',hatCol:'#27d3c0',ex:'devbag',long:0}},
- {id:17,name:'Jaffer Youtuber',price:71000,perk:'Viral Start: Biryani x3 se shuru. Shield ke saath, rickshaw 6 second zyada',pk:{shield0:1,rick:6,mult0:3},look:{skin:'#d9a273',hair:'#14100d',top:'#1d4ed8',bot:'#24262f',shoe:'#ffffff',hat:'cap',hatCol:'#14141a',hp:'#ffb81c',ex:'playbtn',long:0}},
- {id:18,name:'Sohail Youtuber',price:72000,perk:'Gold Play Button: har 40 second mein shield khud wapas. Notes 25% zyada, double paisa shuru mein',pk:{note:1.25,x20:10,regen:40},look:{skin:'#e0a679',hair:'#14100d',top:'#f4f4f8',bot:'#2a2a34',shoe:'#ff1a1a',hat:'headphones',hatCol:'#ff1a1a',ex:'playgold',long:0}}
+ {id:16,name:'Farhan Developer',price:250000,perk:'Root Access: shield + muft revive + x4 shuru, hack se chumbak aur double notes, har 45s muft rickshaw, notes 50% zyada',pk:{magnet:6,note:1.5,hack:15,shield0:1,revive0:1,mult0:4,regen:30,auto:45,jump:1.15,rick:4},look:{skin:'#e0a679',hair:'#1b1411',top:'#3b3f5c',bot:'#2a3a5a',shoe:'#ffffff',hat:'headphones',hatCol:'#27d3c0',ex:'devbag',long:0}},
+ {id:17,name:'Jaffer Youtuber',price:150000,perk:'Viral Start: Biryani x3 se shuru. Shield ke saath, rickshaw 6 second zyada',pk:{shield0:1,rick:6,mult0:3},look:{skin:'#d9a273',hair:'#14100d',top:'#1d4ed8',bot:'#24262f',shoe:'#ffffff',hat:'cap',hatCol:'#14141a',hp:'#ffb81c',ex:'playbtn',long:0}},
+ {id:18,name:'Sohail Youtuber',price:150000,perk:'Gold Play Button: har 40 second mein shield khud wapas. Notes 25% zyada, double paisa shuru mein',pk:{note:1.25,x20:10,regen:40},look:{skin:'#e0a679',hair:'#14100d',top:'#f4f4f8',bot:'#2a2a34',shoe:'#ff1a1a',hat:'headphones',hatCol:'#ff1a1a',ex:'playgold',long:0}}
 ];
 var MAPS=[
  {n:'Karachi',sub:'Roshniyon ka sheher',sky:['#ff8a5c','#ffe0a0'],sun:'#fff1b8',sx:.72,g1:'#e8cf94',g2:'#dfc386',r1:'#4a4d55',r2:'#43464e',curb:['#fff','#d33'],bld:['#c9b79a','#b6a384','#9fb3b8','#d8c5a0'],lm:'karachi',bus:['#1c9be0','#e8453c','#2ecc71'],sign:'CHAI PARATHA',fog:'#ffd9a0'},
@@ -738,6 +761,179 @@ function dcRender(){
   all.appendChild(at);all.appendChild(ab);box.appendChild(all);
   var nt=document.createElement('p');nt.className='note';nt.textContent='Naye challenges '+fmtDur(dcMsLeft())+' mein';box.appendChild(nt);
 }
+/* ---------- language (Roman Urdu / English) ---------- */
+var LANG=(S.lang==='en')?'en':'ur';
+var EN={"Farhan ab sabse taqatwar: Root Access ability. Price Rs 250,000.":"Farhan is now the strongest: Root Access ability. Price Rs 250,000.","Root Access: shield + muft revive + x4 shuru, hack se chumbak aur double notes, har 45s muft rickshaw, notes 50% zyada":"Root Access: starts with shield, free revive and x4, hack turns on magnet and double notes, free rickshaw every 45s, 50% more notes","Hack: Chumbak + Double!":"Hack: Magnet + Double!","Auto Rickshaw!":"Auto Rickshaw!","Farhan ka hack":`Farhan's hack`,"Kuch gadbad ho gayi:": "Something went wrong:", "Dobara load karo": "Reload", "Seedha saada hero": "Simple, plain hero", "Har note par 10% zyada paisa": "10% more money per note", "Jump 20% oonchi": "Jumps 20% higher", "Chumbak 3 second zyada": "Magnet lasts 3 seconds longer", "Rickshaw 5 second zyada chalti hai": "Rickshaw lasts 5 seconds longer", "Run shield ke saath shuru": "Starts every run with a shield", "Run double paisa ke saath shuru": "Starts every run with double money", "Har note par 25% zyada paisa": "25% more money per note", "Shield ke saath shuru, jump 10% oonchi": "Starts with a shield, jumps 10% higher", "Track par chai zyada milti hai": "More chai on the track", "Gifts zyada milte hain": "More gifts", "Double paisa 15 second se shuru": "Starts with 15 seconds of double money", "Jump 35% oonchi": "Jumps 35% higher", "Rickshaw 8 second zyada chalti hai": "Rickshaw lasts 8 seconds longer", "Har run mein ek muft revive": "One free revive every run", "Har note par 40% zyada paisa": "40% more money per note", "Hack: har 20 second mein chumbak khud on. Notes 15% zyada": "Hack: magnet turns on by itself every 20 seconds. 15% more money per note", "Viral Start: Biryani x3 se shuru. Shield ke saath, rickshaw 6 second zyada": "Viral Start: starts at Biryani x3 with a shield. Rickshaw lasts 6 seconds longer", "Gold Play Button: har 40 second mein shield khud wapas. Notes 25% zyada, double paisa shuru mein": "Gold Play Button: shield comes back by itself every 40 seconds. 25% more money per note, starts with double money", "Roshniyon ka sheher": "City of lights", "Lahore Lahore hai": "Lahore is Lahore", "Margalla ke saath": "Beside the Margalla hills", "Choodiyon ka sheher": "City of bangles", "Auliya ka sheher": "City of saints", "Qissa Khwani ka sheher": "City of Qissa Khwani", "Pahadon ka sheher": "City of mountains", "Ghanta Ghar ka sheher": "City of the Clock Tower", "Pindi stadium ke saath": "By the Pindi stadium", "Sports ka sheher": "City of sports", "Barf aur pine ke darakht": "Snow and pine trees", "Samundar kinaray": "By the sea", "Baltit Fort aur barfeeli choti": "Baltit Fort and snowy peaks", "Pakistan ka Switzerland": "The Switzerland of Pakistan", "Chumbak": "Magnet", "Notes door se kheench leta hai": "Pulls notes in from far away", "Dhaal": "Shield", "Ek takkar se bacha leti hai": "Saves you from one crash", "Double Paisa": "Double Score", "Score double": "Double score", "Udaan": "Flight", "Hawa mein uro, kuch nahi lagta": "Fly through the air, nothing can hit you", "Uchal Joota": "Jump Shoes", "Bohat oonchi jump": "Very high jump", "Double Note Dhamaka": "Double Note Blast", "Har note ka double paisa": "Double money for every note", "Double score aur zyada boosts": "Double score and more boosts", "Mehngai Special": "Inflation Special", "Har note ka teen guna paisa": "Triple money for every note", "Baarish Run": "Rain Run", "Baarish mein 1.5x notes aur zyada boosts": "Rain brings 1.5x notes and more boosts", "Raat Ki Race": "Night Race", "Raat ka mahol aur double score": "Night atmosphere and double score", "Karachi ki biryani! +Rs 300": "Karachi biryani! +Rs 300", "Garam samosa! +Rs 100": "Hot samosa! +Rs 100", "Meethi jalebi! +Rs 600": "Sweet jalebi! +Rs 600", "Maza aa gaya! +Rs 1,200": "Delicious! +Rs 1,200", "Chai Ka Cup": "Cup of Chai", "Chumbak boost": "Magnet boost", "Dhaal mil gayi": "You got a shield", "Uchal Joota boost": "Jump Shoes boost", "Udaan boost": "Flight boost", "Sone Ka Tamgha": "Gold Medal", "Rare! +Rs 5,000 aur 1 Chai": "Rare! +Rs 5,000 and 1 Chai", "Mil gaya": "Claimed", "Inaam lo": "Claim reward", "Jari hai": "In progress", "Bonus lo": "Claim bonus", "Bonus mil gaya!": "Bonus claimed!", "Daily challenge poora! Event tab se inaam lo": "Daily challenge complete! Claim your reward in the Event tab", "Inaam lena baaqi hai!": "Reward ready to claim!", "Aasaan: kam rukawatein, dheemi speed. Score x1, notes x1": "Easy: fewer obstacles, slower speed. Score x1, notes x1", "Tez speed, zyada rukawatein. Score x1.5, notes x1.6": "Fast speed, more obstacles. Score x1.5, notes x1.6", "Bohat tez, kam boosts. Score x2, notes x2.2": "Very fast, fewer boosts. Score x2, notes x2.2", "Swipe: left right = lane, upar = jump, neeche = slide. Double tap = Rickshaw": "Swipe: left/right = lane, up = jump, down = slide. Double tap = Rickshaw", "BOSS aaya!": "BOSS incoming!", "Boss haar gaya!": "Boss defeated!", "Rickshaw khatam!": "Rickshaw over!", "Rickshaw khatam": "Rickshaw over", "Sambhal ke!": "Careful!", "Sab kuch tor do": "Smash everything", "Hack: Chumbak on!": "Hack: Magnet on!", "Gold Button: Shield wapas!": "Gold Button: Shield is back!", "Sab se zyada!": "Maximum!", "Score barh gaya": "Score boosted", "Fauji ka muft revive! Wapas bhaago.": `The soldier's free revive! Back to running.`, "Muft Revive": "Free Revive", "Chai ne bacha liya!": "Chai saved you!", "Wapas bhaago": "Back to running", "Aap": "You", "Aapka record": "Your record", "Top score toot gaya": "Top score beaten", "Toot gaya!": "Beaten!", "Naya Record!": "New Record!", "Multan tak pohonch gaye!": "You reached Multan!", "Takkar!": "Crash!", "Naya record!": "New record!", "Ye username pehle se kisi ne le liya. Doosra chuno.": "This username is already taken. Pick another.", "Username ya password galat hai.": "Wrong username or password.", "Password kam az kam 6 haroof ka ho.": "Password must be at least 6 characters.", "Naye account band hain (Supabase settings).": "New accounts are disabled (Supabase settings).", "Supabase ne email format reject kiya. ACC_DOMAIN badalna padega.": "Supabase rejected the email format. ACC_DOMAIN must be changed.", "Thodi der baad dobara koshish karo.": "Please try again in a little while.", [`Supabase mein "Confirm email" band karna hoga.`]: `"Confirm email" must be turned off in Supabase.`, "Account banao": "Create account", "Username aur password chuno. Password yaad rakhna, bhool gaye to wapas nahi milega.": `Choose a username and password. Remember your password: if you forget it, it can't be recovered.`, "Apna username aur password likho.": "Enter your username and password.", "Pehle se account hai? Login": "Already have an account? Login", "Naya account banao": "Create a new account", "Username 3 se 14 haroof ka ho: A-Z, 0-9 ya _ (space nahi).": "Username must be 3 to 14 characters: A-Z, 0-9 or _ (no spaces).", "Dono password ek jaise nahi hain.": "The two passwords do not match.", "Account ban gaya! Progress save ho gayi.": "Account created! Progress saved.", "Account ban gaya.": "Account created.", "Login ho gaya! Progress aa gayi.": "Logged in! Your progress is back.", "Login ho gaya! Is phone ki progress save ho gayi.": `Logged in! This device's progress was saved.`, "Apna naam likho": "Enter your name", "Naam badlo": "Change name", "Kam az kam 2 harf ka naam likho": "Name must be at least 2 letters", "Account ka naam badal nahi sakte": `You can't change an account's name here`, "Game ko app ki tarah kholo, poori screen par aur internet ke baghair bhi.": "Open the game like an app: full screen, even without internet.", "Baad mein": "Later", "Samajh gaya": "Got it", "Daily Challenges": "Daily Challenges", "Abhi chal raha hai": "Happening now", "Agla event": "Next event", "Aane wale events": "Upcoming events", "Khelte raho": "Keep playing", "Event ka intezar": "Waiting for the event", "Chai se Rickshaw": "Rickshaw for Chai", "1 rickshaw mil gayi!": "You got 1 rickshaw!", "Chai kam hai": "Not enough chai", "Bachat wala pack": "Value pack", "Ek baar ke liye": "For one use", "Paise kam hain": "Not enough money", "Ek cup": "One cup", "Chuna hua": "Selected", "Chuno": "Select", "Sirf photo chuno": "Please choose a photo", "Ye photo use nahi ho saki": "This photo could not be used", "Photo lag gayi!": "Photo updated!", "Ye photo khul nahi saki": `This photo couldn't be opened`, "Photo badlo ya hatao": "Change or remove photo", "Profile photo lagao": "Add profile photo", "Photo hatao": "Remove photo", "Naam hata diya": "Name removed", "AAPKI POSITION": "YOUR POSITION", "Leaderboard load ho raha hai...": "Loading leaderboard...", "Online leaderboard abhi on nahi hai. Sirf aapke apne numbers dikh rahe hain.": "The online leaderboard is off right now. Only your own numbers are shown.", "Load ho raha hai...": "Loading...", "Leaderboard abhi load nahi hua.": "The leaderboard could not be loaded.", "Abhi koi score nahi. Pehla run khelo!": "No scores yet. Play the first run!", "Naam aur photo sab ko dikhegi jo yeh game kholta hai.": "Your name and photo are visible to everyone who opens this game.", "Aapka score online save nahi ho paya.": "Your score could not be saved online.", "Phone ke hisaab se khud quality set hoti hai.": "Quality is set automatically for your phone.", "Slow phone ke liye. Game smooth chalegi.": "For slow phones. The game runs smoother.", "Sabse achhi quality.": "Best quality.", "Account: nahi hai": "Account: none", "Logout ho gaya": "Logged out", "Banao / Login": "Create / Login", "Record dekho": "See the record", "Run ke dauran upar kone mein leaderboard ke top score wale ki photo, naam aur score dikhta hai, aur kitna score baaki hai. Record toota to alert aata hai.": `During a run, the top-right corner shows the leaderboard leader's photo, name and score, and how much score is left to beat it. You get an alert when you break the record.`, "Shehar rukte nahi": "Cities never stop", "Multan ke baad bhi naye shehar aate rehte hain, run kabhi ek hi map par nahi atakta.": "New cities keep coming after Multan, so a run never gets stuck on one map.", "Leaderboard": "Leaderboard", "Top 10 dikhte hain, neeche aapki apni position. Profile photo bhi laga sakte ho.": "The top 10 are shown, with your own position below. You can also add a profile photo.", "Roz 3 naye challenges. Poore karo aur Rs aur Chai inaam lo. Event tab ya home par dekho.": "3 new challenges every day. Complete them and win Rs and Chai. Check the Event tab or Home.", "Naye characters": "New characters", "Farhan Developer, Jaffer Youtuber aur Sohail Youtuber, har ek ki khaas ability ke saath.": "Farhan Developer, Jaffer Youtuber and Sohail Youtuber, each with a special ability.", "Menu aur har shehar ka apna music. Settings mein on/off.": "Menu music and a different track for every city. Turn it on/off in Settings.", "Game ka naya version tayyar hai. Naya APK download karke install karo.": "A new version of the game is ready. Download and install the new APK.", "Game ka naya version tayyar hai. Update dabao, bas ek second lagega.": "A new version of the game is ready. Tap Update, it only takes a second.", "APK download karo": "Download APK", "Update karo": "Update", "Update ho raha hai...": "Updating...", "· Naya kya hai": `· What's new`, "Bhaago!": "Run!", "Swipe karo: left right lane, upar jump, neeche slide.": "Swipe left/right to change lane, up to jump, down to slide.", "Track par Chai uthao: revive aur rickshaw ke kaam aati hai. Biryani se score x badhta hai.": "Pick up Chai on the track: it is used for revives and rickshaws. Biryani raises your score multiplier.", "Home screen par add karo": "Add to Home Screen", "Add karo": "Add", "Naya update aaya!": "New update!", "Awaaz": "Sound", "Naya kya hai": `What's new`, "Band karo": "Close", "Naya kya hai?": `What's new?`, "Chalo khelein": `Let's play`, "Leaderboard par yehi naam dikhega.": "This name will show on the leaderboard.", "Shuru karo": "Start", "Apni progress (paise, characters) safe rakho aur wahi account PC aur phone dono par kholo. Password ke saath, ek minute ka kaam.": "Keep your progress (money, characters) safe and open the same account on both PC and phone. It takes a minute with a password.", "Ruk gaye": "Paused", "Jari rakho": "Resume", "Menu par jao": "Go to menu", "Chai se bacho?": "Revive with chai?", "Nahi, khatam": "No, end run", "Notes kamaye": "Notes earned", "Safar": "Journey", "Dobara Bhaago": "Run again", "Aapke paise": "Your money", "Aapki chai": "Your chai", "Awaaz on off": "Sound on/off", "Mushkil level": "Difficulty", "Aapka naam": "Your name", "Naam likho": "Write your name", "Password (kam az kam 6)": "Password (at least 6)", "Password dobara": "Repeat password", "Password dobara likho": "Repeat password", "Guest (account nahi)": "Guest (no account)", "Photo badlo": "Change photo", "Naam save karo": "Save name", "Account banao taake progress PC aur phone dono par khule. Pehle se account hai to Login karo.": "Create an account so your progress opens on both PC and phone. Already have one? Log in.", "Username badlo": "Change username", "Password badlo": "Change password", "Naya username": "New username", "Purana password": "Old password", "Naya password (kam az kam 6)": "New password (at least 6)", "Naya password dobara": "Repeat new password", "Badalne ke liye purana password likhna zaroori hai.": "You must enter your old password to make changes.", "Purana password galat hai.": "The old password is wrong.", "Naye password aur confirm ek jaise nahi.": "The new passwords do not match.", "Naya password purane jaisa nahi ho sakta.": "The new password cannot be the same as the old one.", "Naya username purane jaisa hai.": "The new username is the same as the old one.", "Password badal gaya!": "Password changed!", "Username badal gaya!": "Username changed!", [`Username badalne ke liye Supabase mein "Secure email change" band karna hoga. Abhi purana username chalega.`]: `To change usernames, "Secure email change" must be turned off in Supabase. Your old username still works.`, "Language": "Language", "Roman Urdu": "Roman Urdu", "English": "English", "Podium": "Podium", "Logout": "Logout", "Login": "Login", "Account": "Account", "Kam az kam 3 haroof ka username likho.": "Enter a username of at least 3 characters."};
+var RX=[[/^Kuch gadbad ho gayi: (.*)$/,'Something went wrong: $1'],
+ [/^Kuch masla aaya \((.*)\)\. Dobara koshish karo\.$/,'Something went wrong ($1). Please try again.'],
+ [/^(\d+) notes jama karo$/,'Collect $1 notes'],
+ [/^Kul (\d+) meter bhaago$/,'Run $1 meters in total'],
+ [/^Ek run mein (\d+) score banao$/,'Score $1 in one run'],
+ [/^(\d+) chai uthao$/,'Pick up $1 chai'],
+ [/^(\d+) biryani uthao$/,'Pick up $1 biryani'],
+ [/^(\d+) gift uthao$/,'Pick up $1 gifts'],
+ [/^(\d+) runs khelo$/,'Play $1 runs'],
+ [/^Rickshaw (\d+) baar chalao$/,'Use the Rickshaw $1 times'],
+ [/^Ek run mein (\d+) shehar paar karo$/,'Pass $1 cities in one run'],
+ [/^Rs ([\d,]+) mil gaye!$/,'You got Rs $1!'],
+ [/^Teeno poore: Rs ([\d,]+) aur 1 Chai$/,'All three: Rs $1 and 1 Chai'],
+ [/^Naye challenges (.+) mein$/,'New challenges in $1'],
+ [/^Daily Challenges: (\d)\/3 poore$/,'Daily Challenges: $1/3 done'],
+ [/^Rickshaw khatam! (\d+) Chai ya shop se kharido$/,'Out of Rickshaws! Get $1 Chai or buy one in the shop'],
+ [/^(\d+) Chai kharch hui$/,'$1 Chai spent'],
+ [/^(\d+) Chai lagegi\. Aapke paas (\d+) hain\.$/,'Costs $1 Chai. You have $2.'],
+ [/^([\d,]+) baaki$/,'$1 to go'],
+ [/^(Chumbak|Dhaal|Double Paisa|Udaan|Uchal Joota) (\d+)s$/,function(m,a,b){return (EN[a]||a)+' '+b+'s'}],
+ [/^(\d+) Chai = 1 Rickshaw\. Aapke paas (\d+) Chai\.$/,'$1 Chai = 1 Rickshaw. You have $2 Chai.'],
+ [/^Run ke dauran double tap karo\. Rickshaw 10 second tak sab kuch tor deti hai\. Aapke paas abhi (\d+) hain\.$/,'Double tap during a run. A Rickshaw smashes through everything for 10 seconds. You have $1 now.'],
+ [/^(\d+) rickshaw mil gayi!$/,'You got $1 rickshaws!'],
+ [/^(\d+) chai mil gayi!$/,'You got $1 chai!'],
+ [/^Chai se crash ke baad Revive milta hai aur Rickshaw bhi\. Track par chai ke cup aur gifts se bhi milti hai\. Aapke paas abhi (\d+) Chai hai\.$/,'Chai gives you a Revive after a crash, and Rickshaws too. You can also find it on the track in cups and gifts. You have $1 Chai now.'],
+ [/^(.+)\. (\d+) second$/,function(m,a,b){return (EN[a]||a)+'. '+b+' seconds'}],
+ [/^Event chal raha hai: (.+)$/,'Event running: $1'],
+ [/^(.+)\. Khatam hone mein (.+)$/,function(m,a,b){return (EN[a]||a)+'. Ends in '+b}],
+ [/^Agla event: (.+)$/,'Next event: $1'],
+ [/^(.+) shaam 6 baje, (.+) baad$/,'$1 at 6 PM, in $2'],
+ [/^Khatam hone mein: (.+)$/,'Ends in: $1'],
+ [/^(.+) shaam 6 baje shuru \((.+) baad\)$/,'Starts $1 at 6 PM (in $2)'],
+ [/^Event ke dauran (\d+) notes jama karo aur Rs ([\d,]+) aur 1 Rickshaw inaam pao\.$/,'During the event, collect $1 notes and win Rs $2 and 1 Rickshaw.'],
+ [/^Rs ([\d,]+) aur 1 Rickshaw mili!$/,'You got Rs $1 and 1 Rickshaw!'],
+ [/^Naam save: (.+)$/,'Name saved: $1'],
+ [/^(.*) \(aap\)$/,'$1 (you)'],
+ [/^Naam: (.*)$/,'Name: $1'],
+ [/^Kul (\d[\d,]*) meter$/,'$1 meters total']];
+function inl(s){
+  return s.replace(/\bItwaar\b/g,'Sun').replace(/\bPeer\b/g,'Mon').replace(/\bMangal\b/g,'Tue').replace(/\bBudh\b/g,'Wed').replace(/\bJumerat\b/g,'Thu').replace(/\bJumma\b/g,'Fri').replace(/\bHafta\b/g,'Sat').replace(/(\d+) din\b/g,'$1d').replace(/(\d+) ghanta\b/g,'$1h');
+}
+function tr(s){
+  if(LANG!=='en'||typeof s!=='string')return s;
+  var k=s.trim();
+  if(k.length<3||!/[A-Za-z]{3}/.test(k))return s;
+  var lead=s.slice(0,s.indexOf(k)),tail=s.slice(s.indexOf(k)+k.length),out=null;
+  if(Object.prototype.hasOwnProperty.call(EN,k))out=EN[k];
+  else{for(var i=0;i<RX.length;i++){if(RX[i][0].test(k)){out=k.replace(RX[i][0],RX[i][1]);break}}}
+  if(out===null)return s;
+  return lead+inl(out)+tail;
+}
+function trAttrs(e){['aria-label','placeholder'].forEach(function(a){var v=e.getAttribute&&e.getAttribute(a);if(v){var t=tr(v);if(t!==v)e.setAttribute(a,t)}})}
+function trNode(n){
+  if(n.nodeType===3){var v=n.nodeValue,t=tr(v);if(t!==v)n.nodeValue=t;return}
+  if(n.nodeType!==1||n.tagName==='SCRIPT'||n.tagName==='STYLE')return;
+  trAttrs(n);for(var c=n.firstChild;c;c=c.nextSibling)trNode(c);
+}
+function i18nInit(){
+  document.documentElement.lang=LANG==='en'?'en':'ur-Latn';
+  if(LANG!=='en')return;
+  trNode(document.body);
+  new MutationObserver(function(ms){
+    ms.forEach(function(m){
+      if(m.type==='childList'){for(var i=0;i<m.addedNodes.length;i++)trNode(m.addedNodes[i])}
+      else if(m.type==='characterData')trNode(m.target);
+      else if(m.type==='attributes')trAttrs(m.target);
+    });
+  }).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['aria-label','placeholder']});
+}
+i18nInit();
+
+/* ---------- profile page ---------- */
+var LOGO_PFP='data:image/png;base64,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';
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function pin(id,ph,type,ac,val){var i=document.createElement('input');i.className='accin pin';i.id=id;i.placeholder=ph;i.type=type||'text';i.setAttribute('aria-label',ph);if(ac)i.setAttribute('autocomplete',ac);if(val)i.value=val;return i}
+async function verifyPw(pw){
+  var r=await authReq('token?grant_type=password',{email:accEmail(AUTH.u),password:pw});
+  if(r.ok&&r.j&&r.j.access_token){setSession(r.j,AUTH.u);return r.j.access_token}
+  return null;
+}
+async function authPut(token,body){
+  try{
+    var r=await fetch(LB_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:LB_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    var j=null;try{j=await r.json()}catch(e){}
+    return {ok:r.ok,st:r.status,j:j};
+  }catch(e){return {ok:false,st:0,j:null}}
+}
+function pform(title,fields,btnText,onGo){
+  var c=el('div','card list');c.style.gap='8px';
+  c.appendChild(el('h3','',title));
+  fields.forEach(function(f){c.appendChild(f)});
+  var er=el('p','perr','');c.appendChild(er);
+  var b=el('button','btn sm',btnText);c.appendChild(b);
+  b.addEventListener('click',async function(){
+    b.disabled=true;er.textContent='';
+    try{await onGo(function(t){er.textContent=t})}finally{b.disabled=false}
+  });
+  return c;
+}
+function renderProfile(){
+  var v=$('#v-prof');v.innerHTML='';
+  v.appendChild(el('h2','','Profile'));
+  var hc=el('div','card pfh');
+  var pb=el('button','pfpBtn big');pb.setAttribute('aria-label','Profile photo lagao');pb.appendChild(avatarEl(S.pfp,S.name,76));
+  var fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.hidden=true;fi.addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];e.target.value='';if(f)pickPfp(f)});
+  pb.addEventListener('click',function(){fi.click()});
+  var inf=el('div','pfi');inf.appendChild(el('b','',S.name||'Player'));inf.appendChild(el('small','',AUTH?'Account: '+AUTH.u:'Guest (account nahi)'));
+  var ro=el('div','');var ch=el('button','lnk','Photo badlo');ch.addEventListener('click',function(){fi.click()});ro.appendChild(ch);
+  if(S.pfp){var rm=el('button','lnk','Photo hatao');rm.addEventListener('click',function(){S.pfp='';save();syncBoard(true);renderProfile()});ro.appendChild(rm)}
+  inf.appendChild(ro);hc.appendChild(pb);hc.appendChild(inf);hc.appendChild(fi);v.appendChild(hc);
+
+  if(!AUTH){
+    var nc=el('div','card list');nc.style.gap='8px';nc.appendChild(el('h3','','Naam'));
+    var ni=pin('pfName','Aapka naam','text','off',S.name||'');ni.maxLength=14;nc.appendChild(ni);
+    var nb=el('button','btn sm','Naam save karo');nb.addEventListener('click',function(){
+      var n=cleanName(ni.value);if(n.length<2){toast('Kam az kam 2 harf ka naam likho');return}
+      S.name=n;save();refreshTop();syncBoard();toast('Naam save: '+n);renderProfile();
+    });nc.appendChild(nb);v.appendChild(nc);
+    var acc=el('div','card list');acc.style.gap='8px';acc.appendChild(el('h3','','Account'));
+    acc.appendChild(el('p','muted','Account banao taake progress PC aur phone dono par khule. Pehle se account hai to Login karo.'));
+    var r1=el('div','row');r1.style.gap='8px';
+    var b1=el('button','btn sm','Account banao');b1.addEventListener('click',function(){openAcc('create')});
+    var b2=el('button','btn sm ghost','Login');b2.addEventListener('click',function(){openAcc('login')});
+    r1.appendChild(b1);r1.appendChild(b2);acc.appendChild(r1);v.appendChild(acc);
+  }else{
+    var note=el('p','note','Badalne ke liye purana password likhna zaroori hai.');note.style.textAlign='left';v.appendChild(note);
+    var uN=pin('pfNewU','Naya username','text','off');uN.maxLength=14;var uP=pin('pfUPw','Purana password','password','current-password');
+    v.appendChild(pform('Username badlo',[uN,uP],'Username badlo',async function(err){
+      var nu=uN.value.trim(),pw=uP.value;
+      if(!/^[A-Za-z0-9_]{3,14}$/.test(nu)){err('Username 3 se 14 haroof ka ho: A-Z, 0-9 ya _ (space nahi).');return}
+      if(nu.toLowerCase()===AUTH.u.toLowerCase()){err('Naya username purane jaisa hai.');return}
+      if(!pw){err('Purana password galat hai.');return}
+      var t=await verifyPw(pw);if(!t){err('Purana password galat hai.');return}
+      var r=await authPut(t,{email:accEmail(nu),data:{username:nu}});
+      if(!r.ok){err(accMsg(r.j,r.st));return}
+      if(r.j&&r.j.new_email){err(`Username badalne ke liye Supabase mein "Secure email change" band karna hoga. Abhi purana username chalega.`);return}
+      var r2=await authReq('token?grant_type=password',{email:accEmail(nu),password:pw});
+      if(!r2.ok||!r2.j||!r2.j.access_token){err(`Username badalne ke liye Supabase mein "Secure email change" band karna hoga. Abhi purana username chalega.`);return}
+      setSession(r2.j,nu);S.name=nu;save();await cloudPush();syncBoard();refreshTop();toast('Username badal gaya!');renderProfile();
+    }));
+    var pO=pin('pfOld','Purana password','password','current-password'),pN=pin('pfNew','Naya password (kam az kam 6)','password','new-password'),pN2=pin('pfNew2','Naya password dobara','password','new-password');
+    v.appendChild(pform('Password badlo',[pO,pN,pN2],'Password badlo',async function(err){
+      var o=pO.value,n=pN.value,n2=pN2.value;
+      if(!o){err('Purana password galat hai.');return}
+      if(n.length<6){err('Password kam az kam 6 haroof ka ho.');return}
+      if(n!==n2){err('Naye password aur confirm ek jaise nahi.');return}
+      if(n===o){err('Naya password purane jaisa nahi ho sakta.');return}
+      var t=await verifyPw(o);if(!t){err('Purana password galat hai.');return}
+      var r=await authPut(t,{password:n});
+      if(!r.ok){err(accMsg(r.j,r.st));return}
+      toast('Password badal gaya!');pO.value=pN.value=pN2.value='';
+    }));
+    var lc=el('div','card');var lb=el('button','btn ghost sm','Logout');lb.addEventListener('click',function(){AUTH=null;authStore();toast('Logout ho gaya');renderProfile()});lc.appendChild(lb);v.appendChild(lc);
+  }
+
+  var sc=el('div','card');sc.appendChild(el('h3','','Settings'));
+  function row(label,node){var r=el('div','setrow');r.appendChild(el('span','',label));r.appendChild(node);return r}
+  var bs=el('button','btn ghost sm',S.snd?'On':'Off');bs.addEventListener('click',function(){$('#sndBtn').click();bs.textContent=S.snd?'On':'Off'});sc.appendChild(row('Awaaz',bs));
+  var bm=el('button','btn ghost sm',S.mus===false?'Off':'On');bm.addEventListener('click',function(){S.mus=S.mus===false;save();ac();musTick();bm.textContent=S.mus===false?'Off':'On'});sc.appendChild(row('Music',bm));
+  var gr=el('div','setrow col');gr.appendChild(el('span','','Graphics'));var gt=el('div','tabs');
+  [['auto','Auto'],['low','Low'],['high','High']].forEach(function(g){var b=el('button','',g[1]);b.setAttribute('role','tab');b.setAttribute('aria-selected',String(GFX===g[0]));b.addEventListener('click',function(){setGfx(g[0]);renderProfile()});gt.appendChild(b)});
+  gr.appendChild(gt);gr.appendChild(el('small','',GFX_TX[GFX]||''));sc.appendChild(gr);
+  var lr=el('div','setrow col');lr.appendChild(el('span','','Language'));var lt=el('div','tabs');
+  [['ur','Roman Urdu'],['en','English']].forEach(function(g){var b=el('button','',g[1]);b.setAttribute('role','tab');b.setAttribute('aria-selected',String(LANG===g[0]));b.addEventListener('click',function(){if(LANG===g[0])return;S.lang=g[0];save();location.reload()});lt.appendChild(b)});
+  lr.appendChild(lt);sc.appendChild(lr);
+  var vr=el('div','setrow');vr.appendChild(el('span','','Version '+BUILD));
+  if(typeof showWhats==='function'){var wb=el('button','btn ghost sm','Naya kya hai');wb.addEventListener('click',function(){showWhats(true)});vr.appendChild(wb)}
+  sc.appendChild(vr);v.appendChild(sc);
+}
+
 /* ---------- toast ---------- */
 var toastT=0;
 function toast(t){var e=$('#gtoast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove('on')},2200)}
@@ -982,7 +1178,7 @@ function startRun(){
   G={t:0,dist:0,v:dif().s0,score:0,notes:0,nc:0,lane:0,laneX:0,y:0,vy:0,slide:0,alive:true,deadT:0,shown:false,obs:[],items:[],nextZ:34,q:q,stage:0,fade:0,grace:0,rick:0,flash:0,shake:0,part:[],b:{magnet:0,shield:0,x2:0,jet:0,shoe:0},cool:0,hudT:0,ph:0,lastTap:0,stageReached:0,clouds:Math.random()*100,rev:0,revives:0,revT:0,gcool:5,ccool:6,boss:null,bossN:0,nextBoss:1500,mult:1,bcool:14};
   G.D=dif();
   if(perk('shield0'))G.b.shield=boostDur('shield');
-  if(perk('mult0'))G.mult=perk('mult0');G.hk=0;G.rg=0;
+  if(perk('mult0'))G.mult=perk('mult0');G.hk=0;G.rg=0;G.au=0;
   if(perk('x20'))G.b.x2=perk('x20');
   $('#game').hidden=false;$('#pauseUI').hidden=true;$('#overUI').hidden=true;$('#reviveUI').hidden=true;$('#bossHud').hidden=true;
   inGame=true;paused=false;resize();
@@ -1125,7 +1321,8 @@ function update(dt){
   if(st!==g.stage){g.stage=st;g.fade=1;var mm=MAPS[g.q[st]];banner(mm.n,mm.sub);if(st===4)beep(300,.6,'sawtooth',.05,900)}
   g.fade=Math.max(0,g.fade-dt*1.3);
   BKEYS.forEach(function(k){if(g.b[k]>0)g.b[k]=Math.max(0,g.b[k]-dt)});
-  var pkH=perk('hack');if(pkH){g.hk+=dt;if(g.hk>=pkH){g.hk=0;g.b.magnet=Math.max(g.b.magnet,6);toast('Hack: Chumbak on!')}}
+  var pkH=perk('hack');if(pkH){g.hk+=dt;if(g.hk>=pkH){g.hk=0;g.b.magnet=Math.max(g.b.magnet,8);g.b.x2=Math.max(g.b.x2||0,8);toast('Hack: Chumbak + Double!')}}
+  var pkA=perk('auto');if(pkA&&g.rick<=0){g.au+=dt;if(g.au>=pkA){g.au=0;g.rick=6+perk('rick');g.shake=.4;SFX.rick();banner('Auto Rickshaw!','Farhan ka hack')}}
   var pkR=perk('regen');if(pkR){if(g.b.shield<=0){g.rg+=dt;if(g.rg>=pkR){g.rg=0;g.b.shield=boostDur('shield');toast('Gold Button: Shield wapas!')}}else g.rg=0}
   if(g.rick>0){g.rick-=dt;if(g.rick<=0){g.rick=0;g.grace=1.6;g.flash=1;banner('Rickshaw khatam','Sambhal ke!')}}
   g.grace=Math.max(0,g.grace-dt);g.slide=Math.max(0,g.slide-dt);g.flash=Math.max(0,g.flash-dt*2);
@@ -1627,7 +1824,7 @@ async function submitAcc(){
       else{S.name=S.name&&/^[A-Za-z0-9_]{3,14}$/.test(S.name)?S.name:u;save();await cloudPush();toast('Login ho gaya! Is phone ki progress save ho gayi.')}
       syncBoard();
     }
-    $('#accUI').hidden=true;refreshTop();syncSet2();if(cur==='board')renderBoard();
+    $('#accUI').hidden=true;refreshTop();syncSet2();if(cur==='board')renderBoard();if(cur==='prof')renderProfile();
   }finally{go.disabled=false}
 }
 $('#accGo').addEventListener('click',submitAcc);
@@ -1660,7 +1857,7 @@ function show(v){
   cur=v;$$('.view').forEach(function(e){e.hidden=e.id!=='v-'+v});
   $$('.nav button').forEach(function(b){b.setAttribute('aria-current',b.dataset.v===v?'page':'false')});
   refreshTop();
-  ({home:renderHome,shop:renderShop,chars:renderChars,event:renderEvent,board:renderBoard})[v]();
+  ({home:renderHome,shop:renderShop,chars:renderChars,event:renderEvent,board:renderBoard,prof:renderProfile})[v]();
 }
 $$('.nav button').forEach(function(b){b.addEventListener('click',function(){ac();show(b.dataset.v)})});
 $('#playBtn').addEventListener('click',function(){ac();a2hsHide();if(!S.name){askName(true);return}startRun()});
@@ -1676,7 +1873,7 @@ function submitName(){
 }
 $('#nameGo').addEventListener('click',submitName);
 $('#nameFirst').addEventListener('keydown',function(e){if(e.key==='Enter')submitName()});
-$('#whoName').addEventListener('click',function(){if(AUTH){toast('Account ka naam badal nahi sakte');return}askName(false)});
+$('#whoName').addEventListener('click',function(){show('prof')});
 /* ---------- Add to Home screen popup ---------- */
 var deferredPrompt=null;
 function isStandalone(){try{return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true}catch(e){return false}}
@@ -1690,7 +1887,7 @@ function maybeA2hs(){
   if(!deferredPrompt&&!isIOS())return;
   var tx=$('#a2hsTx'),yes=$('#a2hsYes'),no=$('#a2hsNo');
   if(deferredPrompt){tx.textContent='Game ko app ki tarah kholo, poori screen par aur internet ke baghair bhi.';yes.hidden=false;no.textContent='Baad mein'}
-  else{tx.innerHTML=`Neeche <b style="display:inline;font-size:inherit"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v7h14v-7"/></svg> Share</b> dabao, phir <b style="display:inline;font-size:inherit">Add to Home Screen</b> chuno.`;yes.hidden=true;no.textContent='Samajh gaya'}
+  else{tx.innerHTML=LANG==='en'?`Tap <b style="display:inline;font-size:inherit">Share</b> below, then choose <b style="display:inline;font-size:inherit">Add to Home Screen</b>.`:`Neeche <b style="display:inline;font-size:inherit"><svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v7h14v-7"/></svg> Share</b> dabao, phir <b style="display:inline;font-size:inherit">Add to Home Screen</b> chuno.`;yes.hidden=true;no.textContent='Samajh gaya'}
   $('#a2hs').hidden=false;
 }
 $('#a2hsYes').addEventListener('click',function(){
@@ -1802,7 +1999,7 @@ function pfpOk(p){return typeof p==='string'&&p.length<20000&&/^data:image\/jpeg
 function avatarEl(p,name,sz){
   var d=document.createElement('span');d.className='av';d.style.width=d.style.height=sz+'px';
   if(pfpOk(p)){var im=document.createElement('img');im.alt='';im.src=p;im.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%';d.appendChild(im)}
-  else{d.textContent=(String(name||'P').trim().charAt(0)||'P').toUpperCase();d.style.fontSize=Math.round(sz*.45)+'px'}
+  else{var lg=document.createElement('img');lg.alt='';lg.src=LOGO_PFP;lg.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%';d.appendChild(lg)}
   return d;
 }
 function pickPfp(file){
@@ -1814,7 +2011,7 @@ function pickPfp(file){
       x.fillStyle='#fff';x.fillRect(0,0,96,96);x.drawImage(im,sx,sy,s,s,0,0,96,96);
       var q=.75,d=c.toDataURL('image/jpeg',q);while(d.length>14000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}
       if(!pfpOk(d)){toast('Ye photo use nahi ho saki');return}
-      S.pfp=d;save();syncBoard();toast('Photo lag gayi!');if(cur==='board')renderBoard();
+      S.pfp=d;save();syncBoard();toast('Photo lag gayi!');if(cur==='board')renderBoard();if(cur==='prof')renderProfile();
     }catch(e){toast('Ye photo use nahi ho saki')}
     URL.revokeObjectURL(url);
   };
@@ -1824,15 +2021,7 @@ function pickPfp(file){
 async function renderBoard(){
   var v=$('#v-board');
   var tabs=[['earned','Most Money'],['best','Most Score'],['play','Most Playtime']];
-  v.innerHTML=`<h2>Leaderboard</h2><div class="nameRow"><button class="pfpBtn" id="pfpBtn" aria-label="Profile photo lagao"></button><input id="nameIn" maxlength="14" autocomplete="off" aria-label="Aapka naam" placeholder="Apna naam likho"><button class="btn sm" id="nameSave">Save</button></div><input type="file" id="pfpFile" accept="image/*" hidden><p class="note" style="margin:-4px 0 10px;text-align:left"><button class="lnk" id="pfpTx"></button></p><div class="tabs" role="tablist"></div><div class="list" id="lb"></div><div id="meBox"></div><p class="note" id="lbNote"></p>`;
-  $('#nameIn').value=S.name||'';
-  var pb=$('#pfpBtn');pb.appendChild(avatarEl(S.pfp,S.name,44));
-  $('#pfpTx').textContent=S.pfp?'Photo badlo ya hatao':'Profile photo lagao';
-  $('#pfpTx').addEventListener('click',function(){$('#pfpFile').click()});
-  pb.addEventListener('click',function(){$('#pfpFile').click()});
-  $('#pfpFile').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];e.target.value='';if(f)pickPfp(f)});
-  if(S.pfp){var rm=document.createElement('button');rm.className='lnk';rm.textContent='Photo hatao';rm.style.marginLeft='10px';rm.addEventListener('click',function(){S.pfp='';save();syncBoard(true);renderBoard()});$('#pfpTx').parentNode.appendChild(rm)}
-  $('#nameSave').addEventListener('click',function(){var n=cleanName($('#nameIn').value);S.name=n;save();refreshTop();syncBoard();toast(n?'Naam save: '+n:'Naam hata diya');renderBoard()});
+  v.innerHTML=`<h2>Leaderboard</h2><div class="tabs" role="tablist"></div><div class="podium" id="pod"></div><div class="list" id="lb"></div><div id="meBox"></div><p class="note" id="lbNote"></p>`;
   var tb=$('.tabs',v);
   tabs.forEach(function(t){var b=document.createElement('button');b.setAttribute('role','tab');b.setAttribute('aria-selected',String(boardTab===t[0]));b.textContent=t[1];b.addEventListener('click',function(){boardTab=t[0];renderBoard()});tb.appendChild(b)});
   var L=$('#lb'),note=$('#lbNote'),MB=$('#meBox');
@@ -1845,6 +2034,21 @@ async function renderBoard(){
     var r=document.createElement('div');r.className='mer';var rl=document.createElement('small');rl.textContent=boardTab==='play'?'PLAYTIME':(boardTab==='earned'?'MONEY':'HIGH SCORE');var rv=document.createElement('b');rv.textContent=val(o);r.appendChild(rl);r.appendChild(rv);
     bx.appendChild(l);bx.appendChild(m);bx.appendChild(r);MB.innerHTML='';MB.appendChild(bx);
   }
+  function podium(list){
+    var P=$('#pod');P.innerHTML='';if(!list.length)return;
+    [1,0,2].forEach(function(ix){
+      var o=list[ix],d=document.createElement('div');d.className='pd p'+(ix+1);
+      var bb=document.createElement('div');bb.className='pdb';bb.textContent=String(ix+1);
+      if(!o){d.className+=' empty';d.appendChild(bb);P.appendChild(d);return}
+      var me=!!UID&&o.id===UID,nm=me?(S.name||o.name):o.name;
+      if(ix===0){var cr=document.createElement('div');cr.innerHTML=`<svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 18L2 7l5 4 5-8 5 8 5-4-1 11z" fill="#ffc928"/></svg>`;d.appendChild(cr.firstChild)}
+      var av=avatarEl(me?S.pfp:o.pfp,nm,ix===0?64:52);d.appendChild(av);
+      var n=document.createElement('div');n.className='pdn';n.textContent=nm||'Player';
+      var vv=document.createElement('div');vv.className='pdv';vv.textContent=val(o);
+      if(me)d.classList.add('me');
+      d.appendChild(n);d.appendChild(vv);d.appendChild(bb);P.appendChild(d);
+    });
+  }
   var mine={name:S.name||'Player',earned:S.earned,best:S.best,play:Math.floor(S.play)};
   if(!DB){
     if(!dbReady){note.textContent='Leaderboard load ho raha hai...';meBox('-',mine);return}
@@ -1855,10 +2059,12 @@ async function renderBoard(){
   async function top(sel){var rs=await fetch(LB_URL+'/rest/v1/scores?select='+sel+'&order='+col+'.desc&limit=10',{headers:lbHead()});if(!rs.ok)throw new Error('lb');return rs.json()}
   try{rows=await top('id,name,best,earned,play,pfp')}catch(e){try{hasPfp=false;rows=await top('id,name,best,earned,play')}catch(e2){rows=null}}
   if(cur!=='board'||col!==boardTab)return;
-  L.innerHTML='';MB.innerHTML='';
+  L.innerHTML='';MB.innerHTML='';$('#pod').innerHTML='';
   if(!rows){meBox('-',mine);note.textContent='Leaderboard abhi load nahi hua.';return}
   var inTop=false;
-  rows.forEach(function(o,i){var me=!!UID&&o.id===UID;if(me)inTop=true;row(i+1,me?Object.assign({},o,{name:S.name||o.name}):o,me)});
+  rows.forEach(function(o){if(UID&&o.id===UID)inTop=true});
+  podium(rows.slice(0,3));
+  rows.slice(3).forEach(function(o,i){var me=!!UID&&o.id===UID;row(i+4,me?Object.assign({},o,{name:S.name||o.name}):o,me)});
   if(!rows.length){var p=document.createElement('p');p.className='muted';p.textContent='Abhi koi score nahi. Pehla run khelo!';L.appendChild(p)}
   if(!inTop&&S.runs>0){
     var rank='-';
@@ -1903,7 +2109,7 @@ function syncSet(){
   [].forEach.call(document.querySelectorAll('#setGfx button'),function(b){b.setAttribute('aria-selected',b.getAttribute('data-g')===GFX?'true':'false')});
   $('#setGfxTx').textContent=GFX_TX[GFX]||'';
 }
-$('#setBtn').addEventListener('click',function(){syncSet();$('#setUI').hidden=false});
+$('#setBtn').addEventListener('click',function(){show('prof')});
 $('#setClose').addEventListener('click',function(){$('#setUI').hidden=true});
 $('#setUI').addEventListener('click',function(e){if(e.target===this)this.hidden=true});
 $('#setSnd').addEventListener('click',function(){$('#sndBtn').click();syncSet()});
@@ -1936,12 +2142,10 @@ setInterval(function(){try{if(!inGame&&(cur==='event'||cur==='home')){if(cur==='
 
 /* ---------- auto update ---------- */
 var WHATS_NEW=[
- ['Record dekho','Run ke dauran upar kone mein leaderboard ke top score wale ki photo, naam aur score dikhta hai, aur kitna score baaki hai. Record toota to alert aata hai.'],
- ['Shehar rukte nahi','Multan ke baad bhi naye shehar aate rehte hain, run kabhi ek hi map par nahi atakta.'],
- ['Leaderboard','Top 10 dikhte hain, neeche aapki apni position. Profile photo bhi laga sakte ho.'],
- ['Daily Challenges','Roz 3 naye challenges. Poore karo aur Rs aur Chai inaam lo. Event tab ya home par dekho.'],
- ['Naye characters','Farhan Developer, Jaffer Youtuber aur Sohail Youtuber, har ek ki khaas ability ke saath.'],
- ['Music','Menu aur har shehar ka apna music. Settings mein on/off.']
+ ['Farhan Developer','Farhan ab sabse taqatwar: Root Access ability. Price Rs 250,000.'], ['Profile','Board ke saath nayi Profile tab: photo, naam, username aur password badlo (purana password zaroori), saari settings ek jagah.'],
+ ['Podium','Leaderboard mein top 3 ab podium par dikhte hain.'],
+ ['Language','Settings mein Roman Urdu ya English chuno.'],
+ ['Record dekho','Run ke dauran upar kone mein leaderboard ke top score wale ki photo, naam aur score dikhta hai, aur kitna score baaki hai. Record toota to alert aata hai.']
 ];
 function seenGet(){try{return localStorage.getItem('bsb_seen')}catch(e){return null}}
 function seenSet(){try{localStorage.setItem('bsb_seen',BUILD)}catch(e){}}
@@ -1997,7 +2201,7 @@ setInterval(checkUpdate,5*60000);
 setInterval(showUpdate,3000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate()});
 window.addEventListener('online',checkUpdate);
-(function(){var h=$('.hint');if(h){var v=document.createElement('small');v.style.opacity='.55';v.textContent=' v'+BUILD+' · Naya kya hai';v.style.textDecoration='underline';v.style.cursor='pointer';v.style.pointerEvents='auto';v.addEventListener('click',function(){showWhats(true)});h.appendChild(v)}})();
+(function(){var h=$('.hint');if(h){var v=document.createElement('small');v.style.opacity='.55';v.textContent=' v'+BUILD+' · '+(LANG==='en'?`What's new`:'Naya kya hai');v.style.textDecoration='underline';v.style.cursor='pointer';v.style.pointerEvents='auto';v.addEventListener('click',function(){showWhats(true)});h.appendChild(v)}})();
 
 sndIcon();refreshTop();show('home');requestAnimationFrame(frame);if(!S.name)askName(true);setTimeout(maybeA2hs,2500);
 })();
