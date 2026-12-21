@@ -177,6 +177,10 @@ p{margin:0}
 .setrow.col{flex-direction:column;align-items:stretch;gap:8px}
 .setrow .tabs{margin:0}
 .setrow small{font-weight:600;font-size:12px;color:var(--muted)}
+.accin{font:inherit;font-weight:800;font-size:17px;text-align:center;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+.accin:focus{outline:3px solid var(--gold);outline-offset:1px}
+#accErr{color:#ff8a8a;font-weight:700;font-size:13px;min-height:16px;margin:0}
+.lnk{background:none;border:0;color:var(--gold);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:4px}
 @keyframes ban{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.06)}20%{transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
 #tut{position:absolute;left:24px;right:24px;bottom:22%;background:#000c;border:2px solid var(--gold);border-radius:18px;padding:12px 16px;text-align:center;font-weight:800;pointer-events:none;transition:opacity .5s}
 .sheet{position:absolute;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -292,6 +296,7 @@ p{margin:0}
       <div class="setrow col"><span>Graphics</span>
         <div class="tabs" id="setGfx" role="tablist"><button role="tab" data-g="auto">Auto</button><button role="tab" data-g="low">Low</button><button role="tab" data-g="high">High</button></div>
         <small id="setGfxTx"></small></div>
+      <div class="setrow"><span id="setAcc">Account: nahi hai</span><button class="btn ghost sm" id="setAccBtn">Banao / Login</button></div>
       <div class="setrow"><span id="setName">Player</span><button class="btn ghost sm" id="setNameBtn">Naam badlo</button></div>
       <div class="setrow"><span id="setVer">Version</span><button class="btn ghost sm" id="setNew">Naya kya hai</button></div>
       <button class="btn" id="setClose" style="margin-top:12px">Band karo</button>
@@ -311,6 +316,28 @@ p{margin:0}
       <p class="muted">Leaderboard par yehi naam dikhega.</p>
       <input id="nameFirst" maxlength="14" autocomplete="off" aria-label="Aapka naam" placeholder="Naam likho">
       <button class="btn" id="nameGo">Shuru karo</button>
+    </div>
+  </div>
+  <div id="accAsk" class="sheet" hidden style="z-index:63" role="dialog" aria-label="Account">
+    <div class="box">
+      <div class="big">Account banao</div>
+      <p class="muted">Apni progress (paise, characters) safe rakho aur wahi account PC aur phone dono par kholo. Password ke saath, ek minute ka kaam.</p>
+      <button class="btn" id="askCreate">Account banao</button>
+      <button class="btn ghost" id="askLogin">Pehle se account hai? Login</button>
+      <button class="lnk" id="askLater">Baad mein</button>
+    </div>
+  </div>
+  <div id="accUI" class="sheet" hidden style="z-index:64" role="dialog" aria-label="Account">
+    <div class="box">
+      <div class="big" id="accTitle">Account banao</div>
+      <p class="muted" id="accSub"></p>
+      <input class="accin" id="accUser" maxlength="14" autocomplete="username" autocapitalize="off" aria-label="Username" placeholder="Username">
+      <input class="accin" id="accPass" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password (kam az kam 6)">
+      <input class="accin" id="accPass2" type="password" autocomplete="new-password" aria-label="Password dobara" placeholder="Password dobara likho">
+      <p id="accErr"></p>
+      <button class="btn" id="accGo">Account banao</button>
+      <button class="lnk" id="accSwitch">Pehle se account hai? Login</button>
+      <button class="lnk" id="accCancel">Band karo</button>
     </div>
   </div>
   <div id="gtoast" role="status"></div>
@@ -382,7 +409,7 @@ p{margin:0}
 <script>
 (function(){
 'use strict';
-var BUILD='2026.12.20.07';
+var BUILD='2026.12.20.08';
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var fmt=function(n){return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')};
@@ -398,7 +425,7 @@ var KEY='bsb_v1';
 function DEF(){return {money:0,earned:0,best:0,play:0,runs:0,sel:0,own:[0],lv:{magnet:1,shield:1,x2:1,jet:1,shoe:1},rick:1,name:'',diff:1,lm:-1,chai:3,ev:{k:'',p:0,c:false},snd:true}}
 var S=DEF();
 try{var raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw){S=Object.assign(DEF(),raw);S.lv=Object.assign(DEF().lv,raw.lv||{});S.ev=Object.assign(DEF().ev,raw.ev||{});if(!Array.isArray(S.own))S.own=[0]}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){S.ts=Date.now();accDirty=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 /* ---------- data ---------- */
 var CHARS=[
@@ -1243,6 +1270,144 @@ async function syncBoard(){
   }catch(e){}
 }
 
+/* ---------- account (Supabase Auth + cloud save) ---------- */
+var ACC_DOMAIN='bhaagsikandar.app';   // fake email domain: username@ACC_DOMAIN
+var AUTH=null,accDirty=false,accBusy=false,accMode='create';
+try{AUTH=JSON.parse(localStorage.getItem('bsb_auth')||'null')}catch(e){AUTH=null}
+function authStore(){try{if(AUTH)localStorage.setItem('bsb_auth',JSON.stringify(AUTH));else localStorage.removeItem('bsb_auth')}catch(e){}}
+function accEmail(u){return u.toLowerCase()+'@'+ACC_DOMAIN}
+function accMsg(j,st){
+  var m=String((j&&(j.msg||j.error_description||j.message||j.error))||'').toLowerCase();
+  if(/already|registered|exists/.test(m))return 'Ye username pehle se kisi ne le liya. Doosra chuno.';
+  if(/invalid login|invalid credentials/.test(m))return 'Username ya password galat hai.';
+  if(/password/.test(m)&&/6|short|least|weak/.test(m))return 'Password kam az kam 6 haroof ka ho.';
+  if(/signups? (not allowed|disabled)|signup is disabled/.test(m))return 'Naye account band hain (Supabase settings).';
+  if(/email/.test(m)&&/invalid|valid/.test(m))return 'Supabase ne email format reject kiya. ACC_DOMAIN badalna padega.';
+  if(/rate|too many|seconds/.test(m)||st===429)return 'Thodi der baad dobara koshish karo.';
+  if(/confirm/.test(m))return `Supabase mein "Confirm email" band karna hoga.`;
+  return 'Kuch masla aaya ('+(st||'net')+'). Dobara koshish karo.';
+}
+async function authReq(path,body){
+  try{
+    var r=await fetch(LB_URL+'/auth/v1/'+path,{method:'POST',headers:{apikey:LB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    var j=null;try{j=await r.json()}catch(e){}
+    return {ok:r.ok,st:r.status,j:j};
+  }catch(e){return {ok:false,st:0,j:null}}
+}
+function setSession(j,u){
+  AUTH={at:j.access_token,rt:j.refresh_token,exp:j.expires_at||Math.floor(Date.now()/1000+(j.expires_in||3600)),id:j.user&&j.user.id,u:u};
+  authStore();
+}
+async function authToken(){
+  if(!AUTH)return null;
+  if(AUTH.exp-Date.now()/1000<90){
+    var r=await authReq('token?grant_type=refresh_token',{refresh_token:AUTH.rt});
+    if(r.ok&&r.j&&r.j.access_token){var u=AUTH.u;setSession(r.j,u)}
+    else if(r.st===400||r.st===401){AUTH=null;authStore();syncSet2();return null}
+    else return null;
+  }
+  return AUTH.at;
+}
+function restHead(t){return {apikey:LB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'}}
+async function cloudPush(){
+  if(!AUTH||accBusy||!DB)return false;
+  accBusy=true;
+  try{
+    var t=await authToken();if(!t)return false;
+    var d=JSON.parse(JSON.stringify(S));delete d.snd;d.lb=UID;
+    var r=await fetch(LB_URL+'/rest/v1/saves?on_conflict=user_id',{method:'POST',keepalive:true,headers:Object.assign(restHead(t),{Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({user_id:AUTH.id,data:d,ts:S.ts||Date.now()})});
+    if(r.ok){accDirty=false;return true}
+  }catch(e){}finally{accBusy=false}
+  return false;
+}
+async function cloudPull(){
+  try{
+    var t=await authToken();if(!t)return undefined;
+    var r=await fetch(LB_URL+'/rest/v1/saves?select=data,ts&user_id=eq.'+AUTH.id,{headers:restHead(t)});
+    if(!r.ok)return undefined;
+    var a=await r.json();return a&&a[0]?a[0]:null;
+  }catch(e){return undefined}
+}
+function applyCloud(row){
+  var d=row.data||{},snd=S.snd;
+  S=Object.assign(DEF(),d);S.lv=Object.assign(DEF().lv,d.lv||{});S.ev=Object.assign(DEF().ev,d.ev||{});
+  if(!Array.isArray(S.own)||!S.own.length)S.own=[0];
+  S.snd=snd;S.ts=row.ts||Date.now();
+  if(d.lb&&d.lb!==UID){UID=d.lb;try{localStorage.setItem('bsb_uid',UID)}catch(e){}}
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  accDirty=false;refreshTop();sndIcon();if(cur==='home')renderHome();else show(cur);
+}
+async function accSync(){
+  if(!AUTH||inGame||!DB)return;
+  var row=await cloudPull();if(row===undefined)return;
+  if(row===null){await cloudPush();return}
+  if((row.ts||0)>(S.ts||0)+1000)applyCloud(row);
+  else if((S.ts||0)>(row.ts||0))await cloudPush();
+}
+function syncSet2(){try{if(typeof syncSet==='function')syncSet()}catch(e){}}
+function accErr(t){$('#accErr').textContent=t||''}
+function openAcc(mode){
+  accMode=mode;var cr=mode==='create';
+  $('#accTitle').textContent=cr?'Account banao':'Login';
+  $('#accSub').textContent=cr?'Username aur password chuno. Password yaad rakhna, bhool gaye to wapas nahi milega.':'Apna username aur password likho.';
+  $('#accGo').textContent=cr?'Account banao':'Login';
+  $('#accSwitch').textContent=cr?'Pehle se account hai? Login':'Naya account banao';
+  $('#accPass2').style.display=cr?'':'none';
+  $('#accPass').setAttribute('autocomplete',cr?'new-password':'current-password');
+  $('#accUser').value=cr?String(S.name||'').replace(/[^A-Za-z0-9_]/g,'').slice(0,14):'';
+  $('#accPass').value='';$('#accPass2').value='';accErr('');
+  $('#accAsk').hidden=true;$('#setUI').hidden=true;$('#accUI').hidden=false;
+  setTimeout(function(){try{$('#accUser').focus()}catch(e){}},80);
+}
+async function submitAcc(){
+  var u=$('#accUser').value.trim(),p=$('#accPass').value,cr=accMode==='create';
+  if(!/^[A-Za-z0-9_]{3,14}$/.test(u)){accErr('Username 3 se 14 haroof ka ho: A-Z, 0-9 ya _ (space nahi).');return}
+  if(p.length<6){accErr('Password kam az kam 6 haroof ka ho.');return}
+  if(cr&&p!==$('#accPass2').value){accErr('Dono password ek jaise nahi hain.');return}
+  var go=$('#accGo');go.disabled=true;accErr('');
+  try{
+    if(cr){
+      var r=await authReq('signup',{email:accEmail(u),password:p,data:{username:u}});
+      if(!r.ok){accErr(accMsg(r.j,r.st));return}
+      if(!r.j||!r.j.access_token){accErr(`Supabase mein "Confirm email" band karna hoga.`);return}
+      setSession(r.j,u);S.name=u;save();
+      var ok=await cloudPush();syncBoard();
+      toast(ok?'Account ban gaya! Progress save ho gayi.':'Account ban gaya.');
+    }else{
+      var r2=await authReq('token?grant_type=password',{email:accEmail(u),password:p});
+      if(!r2.ok||!r2.j||!r2.j.access_token){accErr(accMsg(r2.j,r2.st));return}
+      setSession(r2.j,u);
+      var row=await cloudPull();
+      if(row&&(S.earned<=0||(row.data&&(row.data.earned||0)>=S.earned))){applyCloud(row);toast('Login ho gaya! Progress aa gayi.')}
+      else{S.name=S.name&&/^[A-Za-z0-9_]{3,14}$/.test(S.name)?S.name:u;save();await cloudPush();toast('Login ho gaya! Is phone ki progress save ho gayi.')}
+      syncBoard();
+    }
+    $('#accUI').hidden=true;refreshTop();syncSet2();if(cur==='board')renderBoard();
+  }finally{go.disabled=false}
+}
+$('#accGo').addEventListener('click',submitAcc);
+$('#accPass').addEventListener('keydown',function(e){if(e.key==='Enter'&&accMode==='login')submitAcc()});
+$('#accPass2').addEventListener('keydown',function(e){if(e.key==='Enter')submitAcc()});
+$('#accSwitch').addEventListener('click',function(){openAcc(accMode==='create'?'login':'create')});
+$('#accCancel').addEventListener('click',function(){$('#accUI').hidden=true});
+$('#askCreate').addEventListener('click',function(){openAcc('create')});
+$('#askLogin').addEventListener('click',function(){openAcc('login')});
+function accLater(){$('#accAsk').hidden=true;try{localStorage.setItem('bsb_accask',String(Date.now()))}catch(e){}}
+$('#askLater').addEventListener('click',accLater);
+function maybeAccAsk(){
+  if(!DB||AUTH||inGame||!S.name||cur!=='home')return;
+  if(!$('#accAsk').hidden||!$('#accUI').hidden||!$('#newUI').hidden||!$('#updUI').hidden||!$('#nameUI').hidden||!$('#setUI').hidden||!$('#a2hs').hidden)return;
+  if(typeof seenGet==='function'&&seenGet()!==BUILD)return;
+  var t=0;try{t=parseInt(localStorage.getItem('bsb_accask')||'0',10)||0}catch(e){}
+  if(Date.now()-t<3*24*3600*1000)return;
+  $('#accAsk').hidden=false;
+}
+setInterval(maybeAccAsk,3500);
+setInterval(function(){if(AUTH&&accDirty&&!inGame)cloudPush()},20000);
+document.addEventListener('visibilitychange',function(){if(document.hidden){if(AUTH&&accDirty)cloudPush()}else accSync()});
+window.addEventListener('pagehide',function(){if(AUTH&&accDirty)cloudPush()});
+setTimeout(accSync,2500);
+
 /* ---------- views ---------- */
 var cur='home',shopTab='rick',boardTab='earned';
 function refreshTop(){$('#money').textContent=fmt(S.money);$('#chaiN').textContent=fmt(S.chai);$('#whoName').textContent=S.name||'Player'}
@@ -1266,7 +1431,7 @@ function submitName(){
 }
 $('#nameGo').addEventListener('click',submitName);
 $('#nameFirst').addEventListener('keydown',function(e){if(e.key==='Enter')submitName()});
-$('#whoName').addEventListener('click',function(){askName(false)});
+$('#whoName').addEventListener('click',function(){if(AUTH){toast('Account ka naam badal nahi sakte');return}askName(false)});
 /* ---------- Add to Home screen popup ---------- */
 var deferredPrompt=null;
 function isStandalone(){try{return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true}catch(e){return false}}
@@ -1436,6 +1601,7 @@ var GFX_TX={auto:'Phone ke hisaab se khud quality set hoti hai.',low:'Slow phone
 function syncSet(){
   $('#setSnd').textContent=S.snd?'On':'Off';
   $('#setName').textContent='Naam: '+(S.name||'Player');
+  if(typeof AUTH!=='undefined'){$('#setAcc').textContent=AUTH?'Account: '+(AUTH.u||S.name):'Account: nahi hai';$('#setAccBtn').textContent=AUTH?'Logout':'Banao / Login';$('#setNameBtn').hidden=!!AUTH}
   $('#setVer').textContent=(typeof BUILD!=='undefined')?'Version '+BUILD:'Version';
   $('#setNew').hidden=(typeof showWhats!=='function');
   [].forEach.call(document.querySelectorAll('#setGfx button'),function(b){b.setAttribute('aria-selected',b.getAttribute('data-g')===GFX?'true':'false')});
@@ -1446,6 +1612,7 @@ $('#setClose').addEventListener('click',function(){$('#setUI').hidden=true});
 $('#setUI').addEventListener('click',function(e){if(e.target===this)this.hidden=true});
 $('#setSnd').addEventListener('click',function(){$('#sndBtn').click();syncSet()});
 [].forEach.call(document.querySelectorAll('#setGfx button'),function(b){b.addEventListener('click',function(){setGfx(b.getAttribute('data-g'))})});
+$('#setAccBtn').addEventListener('click',function(){if(AUTH){AUTH=null;authStore();syncSet();toast('Logout ho gaya')}else openAcc('create')});
 $('#setNameBtn').addEventListener('click',function(){$('#setUI').hidden=true;askName(false)});
 $('#setNew').addEventListener('click',function(){$('#setUI').hidden=true;if(typeof showWhats==='function')showWhats(true)});
 var fAcc=0,fN=0,sdt=0;
@@ -1472,7 +1639,8 @@ setInterval(function(){try{if(!inGame&&(cur==='event'||cur==='home')){if(cur==='
 
 /* ---------- auto update ---------- */
 var WHATS_NEW=[
- ['Settings','Upar kone mein naya Settings (gear) button. Isme Awaaz, Graphics, Naam badlo aur Naya kya hai sab ek jagah hain.']
+ ['Account','Account banao aur apni progress PC aur phone dono par kholo. Settings mein ya popup se account banao.'],
+ ['Settings','Upar kone mein Settings (gear) button: Awaaz, Graphics, Account aur Naam.']
 ];
 function seenGet(){try{return localStorage.getItem('bsb_seen')}catch(e){return null}}
 function seenSet(){try{localStorage.setItem('bsb_seen',BUILD)}catch(e){}}
@@ -1485,7 +1653,7 @@ function showWhats(force){
 }
 $('#newOk').addEventListener('click',function(){$('#newUI').hidden=true;seenSet()});
 function maybeWhats(){
-  if(inGame||!S.name||cur!=='home'||!$('#newUI').hidden||!$('#updUI').hidden||!$('#nameUI').hidden||!$('#a2hs').hidden)return;
+  if(inGame||!S.name||cur!=='home'||!$('#newUI').hidden||!$('#updUI').hidden||!$('#nameUI').hidden||!$('#a2hs').hidden||!$('#accAsk').hidden||!$('#accUI').hidden)return;
   var s=seenGet();
   if(s===BUILD)return;
   if(s===null&&S.runs===0){seenSet();return}
