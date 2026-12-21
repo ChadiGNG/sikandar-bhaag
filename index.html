@@ -293,6 +293,7 @@ p{margin:0}
     <div class="box" style="max-height:86%;overflow-y:auto">
       <div class="big">Settings</div>
       <div class="setrow"><span>Awaaz</span><button class="btn ghost sm" id="setSnd">On</button></div>
+      <div class="setrow"><span>Music</span><button class="btn ghost sm" id="setMus">On</button></div>
       <div class="setrow col"><span>Graphics</span>
         <div class="tabs" id="setGfx" role="tablist"><button role="tab" data-g="auto">Auto</button><button role="tab" data-g="low">Low</button><button role="tab" data-g="high">High</button></div>
         <small id="setGfxTx"></small></div>
@@ -409,7 +410,7 @@ p{margin:0}
 <script>
 (function(){
 'use strict';
-var BUILD='2026.12.20.08';
+var BUILD='2026.12.21.01';
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var fmt=function(n){return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')};
@@ -538,6 +539,119 @@ function beep(f,dur,type,vol,to){
 var SFX={note:function(){beep(880,.08,'triangle',.06,1320)},jump:function(){beep(300,.16,'square',.04,620)},slide:function(){beep(240,.14,'sawtooth',.035,110)},
  lane:function(){beep(420,.05,'triangle',.03)},crash:function(){beep(160,.5,'sawtooth',.09,40)},pick:function(){beep(520,.25,'square',.05,1040)},
  rick:function(){beep(180,.35,'sawtooth',.06,360);setTimeout(function(){beep(360,.3,'square',.04,720)},120)},buy:function(){beep(660,.1,'triangle',.06);setTimeout(function(){beep(990,.16,'triangle',.06)},90)},no:function(){beep(140,.2,'square',.05)},chai:function(){beep(520,.1,'triangle',.06,780);setTimeout(function(){beep(780,.18,'triangle',.06,1040)},80)},gift:function(){beep(600,.1,'square',.05,900);setTimeout(function(){beep(900,.12,'square',.05,1350)},90);setTimeout(function(){beep(1200,.2,'triangle',.06)},190)}};
+
+/* ---------- music (procedural, no audio files; each city has its own style) ---------- */
+var MUS={cur:null,key:null,tg:null,n:0,nt:0,noise:null,vol:.8,lv:1};
+function mtof(m){return 440*Math.pow(2,(m-69)/12)}
+function rngS(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function noiseBuf(a){if(MUS.noise&&MUS.noise.c===a)return MUS.noise.b;var n=a.sampleRate,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1;MUS.noise={c:a,b:b};return b}
+function iPluck(a,d,t,f,dur,vol,type,cut){var o=a.createOscillator(),fl=a.createBiquadFilter(),g=a.createGain();o.type=type||'sawtooth';o.frequency.value=f;fl.type='lowpass';fl.frequency.setValueAtTime(cut||3200,t);fl.frequency.exponentialRampToValueAtTime(Math.max(300,f*1.5),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(fl);fl.connect(g);g.connect(d);o.start(t);o.stop(t+dur+.05)}
+function iLead(a,d,t,f,dur,vol,type,vib,cut){var o=a.createOscillator(),g=a.createGain(),fl=a.createBiquadFilter();o.type=type||'triangle';o.frequency.value=f;fl.type='lowpass';fl.frequency.value=cut||4000;
+  if(vib){var l=a.createOscillator(),lg=a.createGain();l.frequency.value=5.5;lg.gain.value=f*.009;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+dur+.1)}
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.setValueAtTime(vol*.85,t+Math.max(.04,dur-.08));g.gain.linearRampToValueAtTime(.0001,t+dur);
+  o.connect(fl);fl.connect(g);g.connect(d);o.start(t);o.stop(t+dur+.05)}
+function iDrone(a,d,t,f1,f2,dur,vol){var fl=a.createBiquadFilter(),g=a.createGain();fl.type='lowpass';fl.frequency.value=1000;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.2);g.gain.setValueAtTime(vol,t+Math.max(.25,dur-.25));g.gain.linearRampToValueAtTime(.0001,t+dur);fl.connect(g);g.connect(d);
+  [f1,f2].forEach(function(f){[-6,6].forEach(function(dt){var o=a.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt;o.connect(fl);o.start(t);o.stop(t+dur+.05)})})}
+function iKick(a,d,t,vol){var o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(48,t+.15);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g);g.connect(d);o.start(t);o.stop(t+.22)}
+function iTabla(a,d,t,vol,f){var o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.65,t+.1);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+.11);o.connect(g);g.connect(d);o.start(t);o.stop(t+.13)}
+function iNoise(a,d,t,dur,vol,type,freq,sw){var s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=noiseBuf(a);fl.type=type;fl.frequency.value=freq;
+  if(sw){g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+dur*.5);g.gain.linearRampToValueAtTime(.0001,t+dur)}else{g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur)}
+  s.connect(fl);fl.connect(g);g.connect(d);s.start(t,Math.random()*.5);s.stop(t+dur+.02)}
+function iBell(a,d,t,f,dur,vol){[[1,1],[2.76,.4],[5.4,.15]].forEach(function(p){var o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f*p[0];g.gain.setValueAtTime(vol*p[1],t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(d);o.start(t);o.stop(t+dur+.05)})}
+var KERA='x.....x...x.....',DHOL='x.x...x.x.x...x.';
+var TRACKS={
+ menu:{bpm:104,st:16,root:62,sc:[0,2,4,7,9],prog:[0,0,5,7],lead:'harm',pad:1,dens:.5,dr:{k:'x.......x.x.....',t:'..x...x...x...x.',h:'x.x.x.x.x.x.x.x.'}},
+ Karachi:{bpm:118,st:16,root:60,sc:[0,2,4,5,7,9,10],prog:[0,10,5,7],lead:'pluck',dens:.6,dr:{k:'x...x...x...x...',t:'.......x.......x',h:'..x...x...x...x.'}},
+ Lahore:{bpm:126,st:16,root:57,sc:[0,1,4,5,7,8,10],prog:[0,5,0,7],lead:'harm',pad:1,dens:.6,dr:{k:'x..x..x.x..x..x.',c:'x...x...x...x...',t:'..x...x...x...x.'}},
+ Islamabad:{bpm:96,st:16,root:64,sc:[0,2,4,7,9],prog:[0,5,7,5],lead:'flute',pad:1,dens:.4,dr:{k:'x.......x.......',h:'..x...x...x...x.'}},
+ Hyderabad:{bpm:110,st:12,root:62,sc:[0,2,3,5,7,9,10],prog:[0,0,5,0],lead:'been',drone:1,dens:.5,dr:{k:'x.....x.....',t:'..x..x..x..x',h:'x..x..x..x..'}},
+ Peshawar:{bpm:138,st:12,root:57,sc:[0,1,3,5,7,8,10],prog:[0,0,0,7],lead:'rubab',dens:.65,dr:{k:'x.....x..x..',t:'..x..x..x..x',c:'..x.....x...'}},
+ Quetta:{bpm:112,st:12,root:55,sc:[0,2,3,5,7,8,10],prog:[0,0,5,7],lead:'been',drone:1,dens:.55,dr:{k:'x.....x.....',t:'....x.....x.'}},
+ Faisalabad:{bpm:142,st:16,root:62,sc:[0,2,4,5,7,9,10],prog:[0,0,5,7],lead:'tumbi',dens:.7,dr:{k:DHOL,t:'..x.x...x.x.....',c:'....x.......x...'}},
+ Rawalpindi:{bpm:124,st:16,root:59,sc:[0,2,3,5,7,9,10],prog:[0,10,5,7],lead:'pluck',pad:1,dens:.55,dr:{k:KERA,t:'..x...x...x...x.',h:'x.x.x.x.x.x.x.x.'}},
+ Sialkot:{bpm:132,st:16,root:60,sc:[0,2,4,5,7,9,11],prog:[0,5,7,0],lead:'brass',dens:.6,dr:{k:'x...x...x...x...',c:'..x...x...x...x.',h:'x.x.x.x.x.x.x.x.'}},
+ Murree:{bpm:88,st:16,root:67,sc:[0,2,4,6,7,9,11],prog:[0,0,4,7],lead:'bell',pad:1,dens:.35,dr:{h:'x...............'}},
+ Gwadar:{bpm:100,st:12,root:57,sc:[0,2,3,5,7,9,10],prog:[0,0,5,0],lead:'flute',wave:1,dens:.4,dr:{k:'x...........',t:'......x.....'}},
+ Hunza:{bpm:92,st:16,root:62,sc:[0,2,5,7,9],prog:[0,0,7,5],lead:'flute',drone:1,dens:.4,dr:{k:'x.......x.......',t:'....x.......x...'}},
+ Sukkur:{bpm:106,st:12,root:60,sc:[0,1,3,5,7,8,10],prog:[0,0,5,0],lead:'flute',drone:1,dens:.5,dr:{k:'x.....x.....',t:'..x..x..x..x',h:'x..x..x..x..'}},
+ Swat:{bpm:100,st:16,root:64,sc:[0,2,4,7,9],prog:[0,5,0,7],lead:'rubab',dens:.45,dr:{k:'x.......x.......',h:'..x...x...x...x.'}},
+ Multan:{bpm:136,st:16,root:57,sc:[0,1,4,5,7,8,10],prog:[0,5,0,7],lead:'harm',pad:1,dens:.7,dr:{k:'x..x..x.x..x..x.',c:'x...x...x...x...',t:'..x...x...x...x.'}}
+};
+function genMotif(tr,r,len,endTonic){
+  var L=tr.sc.length,q=tr.st/4,m=[],dg=[0,2,4][Math.floor(r()*3)];
+  for(var i=0;i<len;i++){
+    var s=i%tr.st,p=(s%q===0)?Math.min(1,tr.dens+.35):tr.dens*.4;if(i===0)p=1;
+    if(r()<p){dg+=[-2,-1,-1,0,1,1,2][Math.floor(r()*7)];dg=Math.max(0,Math.min(L+3,dg));m.push(dg)}else m.push(-1);
+  }
+  if(endTonic){for(var j=len-q*2;j<len;j++)m[j]=-1;m[len-q*2]=0}
+  return m;
+}
+function buildTrack(key){
+  var tr=TRACKS[key];if(!tr)return null;
+  var seed=0;for(var i=0;i<key.length;i++)seed=hash(seed+key.charCodeAt(i)*31);
+  var r=rngS(seed),len=tr.st*2,m0=genMotif(tr,r,len,0),m1=m0.slice(),m3=genMotif(tr,r,len,1);
+  for(var k=0;k<3;k++){var ix=Math.floor(r()*len);if(m1[ix]>=0)m1[ix]=Math.max(0,m1[ix]+(r()<.5?-1:1))}
+  return {tr:tr,ph:[m0,m1,m0,m3]};
+}
+function scheduleStep(a,d,t,T,n){
+  var tr=T.tr,st=tr.st,s=n%st,bar=Math.floor(n/st)%8,sd=60/tr.bpm/(st/4),dr=tr.dr||{};
+  function hit(c){return dr[c]&&dr[c].charAt(s)==='x'}
+  if(hit('k'))iKick(a,d,t,.2);
+  if(hit('t'))iTabla(a,d,t,.07,330);
+  if(hit('c'))iNoise(a,d,t,.05,.05,'bandpass',2500);
+  if(hit('h')&&!LOWFX)iNoise(a,d,t,.025,.022,'highpass',7000);
+  var rt=tr.root-24+tr.prog[bar%4];
+  if(s===0||s===st/2)iPluck(a,d,t,mtof(rt),sd*st*.45,.12,'triangle',900);
+  if(tr.pad&&s===0&&!LOWFX)iDrone(a,d,t,mtof(rt+12),mtof(rt+19),sd*st*.98,.018);
+  if(tr.drone&&s===0&&bar%2===0)iDrone(a,d,t,mtof(tr.root-12),mtof(tr.root-5),sd*st*2,.022);
+  if(tr.wave&&s===0)iNoise(a,d,t,sd*st,.05,'lowpass',500,1);
+  var mo=T.ph[Math.floor(bar/2)],ix=(bar%2)*st+s,dg=mo[ix];
+  if(dg<0)return;
+  var k=1;while(ix+k<mo.length&&mo[ix+k]<0)k++;
+  var dur=Math.min(k,st/2)*sd*.95,L=tr.sc.length,f=mtof(tr.root+tr.sc[dg%L]+12*Math.floor(dg/L)),ld=tr.lead;
+  if(ld==='pluck')iPluck(a,d,t,f,Math.min(dur,.5),.07,'sawtooth',3000);
+  else if(ld==='harm')iLead(a,d,t,f,dur,.04,'sawtooth',0,1800);
+  else if(ld==='flute')iLead(a,d,t,f,dur,.08,'triangle',1);
+  else if(ld==='been')iLead(a,d,t,f,dur,.035,'sawtooth',1,1700);
+  else if(ld==='tumbi')iPluck(a,d,t,f*2,.14,.06,'triangle',5000);
+  else if(ld==='rubab'){iPluck(a,d,t,f,.3,.07,'sawtooth',2300);iPluck(a,d,t,f*2,.2,.03,'triangle',4000)}
+  else if(ld==='brass')iLead(a,d,t,f,dur*.8,.04,'sawtooth',0,2600);
+  else iBell(a,d,t,f*2,1.2,.06);
+}
+function musFadeOut(sec){
+  var a=AC,tg=MUS.tg;MUS.tg=null;MUS.cur=null;MUS.key=null;
+  if(!tg||!a)return;
+  try{tg.gain.cancelScheduledValues(a.currentTime);tg.gain.setValueAtTime(Math.max(.0001,tg.gain.value),a.currentTime);tg.gain.linearRampToValueAtTime(.0001,a.currentTime+sec)}catch(e){}
+  setTimeout(function(){try{tg.disconnect()}catch(e){}},(sec+.5)*1000);
+}
+function musStart(key){
+  var a=AC;if(!a)return;
+  musFadeOut(.5);
+  var T=buildTrack(key);if(!T)return;
+  var tg=a.createGain();tg.gain.setValueAtTime(.0001,a.currentTime);tg.gain.linearRampToValueAtTime(MUS.vol,a.currentTime+.5);tg.connect(a.destination);
+  MUS.cur=T;MUS.key=key;MUS.tg=tg;MUS.n=0;MUS.lv=1;MUS.nt=a.currentTime+.1;
+}
+function musPump(){
+  var a=AC;if(!a||!MUS.cur||a.state!=='running')return;
+  if(MUS.nt<a.currentTime-.2)MUS.nt=a.currentTime+.05;
+  while(MUS.nt<a.currentTime+.3){scheduleStep(a,MUS.tg,MUS.nt,MUS.cur,MUS.n);MUS.nt+=60/MUS.cur.tr.bpm/(MUS.cur.tr.st/4);MUS.n++}
+}
+function musWant(){
+  if(document.hidden||!S.snd||S.mus===false)return null;
+  if(!inGame)return 'menu';
+  if(!G||!G.alive)return null;
+  return MAPS[G.q[G.stage]].n;
+}
+function musTick(){
+  var a=AC;if(!a)return;
+  if(a.state==='suspended'){if(!document.hidden&&S.snd){try{a.resume()}catch(e){}}return}
+  var w=musWant();
+  if(w!==MUS.key){if(w===null)musFadeOut(.4);else musStart(w)}
+  if(MUS.tg){var lv=(inGame&&paused)?.3:1;if(lv!==MUS.lv){MUS.lv=lv;try{MUS.tg.gain.setTargetAtTime(lv*MUS.vol,a.currentTime,.15)}catch(e){}}}
+}
+setInterval(musTick,250);setInterval(musPump,80);
+(function(){function un(){ac();if(AC&&AC.state==='running'){['pointerdown','touchstart','keydown'].forEach(function(e){window.removeEventListener(e,un,true)})}else if(AC){try{AC.resume()}catch(e){}}}
+ ['pointerdown','touchstart','keydown'].forEach(function(e){window.addEventListener(e,un,true)})})();
 
 /* ---------- toast ---------- */
 var toastT=0;
@@ -1599,7 +1713,7 @@ function setGfx(m){
 }
 var GFX_TX={auto:'Phone ke hisaab se khud quality set hoti hai.',low:'Slow phone ke liye. Game smooth chalegi.',high:'Sabse achhi quality.'};
 function syncSet(){
-  $('#setSnd').textContent=S.snd?'On':'Off';
+  $('#setSnd').textContent=S.snd?'On':'Off';$('#setMus').textContent=S.mus===false?'Off':'On';
   $('#setName').textContent='Naam: '+(S.name||'Player');
   if(typeof AUTH!=='undefined'){$('#setAcc').textContent=AUTH?'Account: '+(AUTH.u||S.name):'Account: nahi hai';$('#setAccBtn').textContent=AUTH?'Logout':'Banao / Login';$('#setNameBtn').hidden=!!AUTH}
   $('#setVer').textContent=(typeof BUILD!=='undefined')?'Version '+BUILD:'Version';
@@ -1611,6 +1725,7 @@ $('#setBtn').addEventListener('click',function(){syncSet();$('#setUI').hidden=fa
 $('#setClose').addEventListener('click',function(){$('#setUI').hidden=true});
 $('#setUI').addEventListener('click',function(e){if(e.target===this)this.hidden=true});
 $('#setSnd').addEventListener('click',function(){$('#sndBtn').click();syncSet()});
+$('#setMus').addEventListener('click',function(){S.mus=S.mus===false;save();syncSet();ac();musTick()});
 [].forEach.call(document.querySelectorAll('#setGfx button'),function(b){b.addEventListener('click',function(){setGfx(b.getAttribute('data-g'))})});
 $('#setAccBtn').addEventListener('click',function(){if(AUTH){AUTH=null;authStore();syncSet();toast('Logout ho gaya')}else openAcc('create')});
 $('#setNameBtn').addEventListener('click',function(){$('#setUI').hidden=true;askName(false)});
@@ -1639,8 +1754,9 @@ setInterval(function(){try{if(!inGame&&(cur==='event'||cur==='home')){if(cur==='
 
 /* ---------- auto update ---------- */
 var WHATS_NEW=[
- ['Account','Account banao aur apni progress PC aur phone dono par kholo. Settings mein ya popup se account banao.'],
- ['Settings','Upar kone mein Settings (gear) button: Awaaz, Graphics, Account aur Naam.']
+ ['Music','Menu ka alag gaana aur har shehar ka apna game music: Karachi, Lahore, Peshawar, Multan aur baaqi sab. Settings mein Music on/off.'],
+ ['Account','Account banao aur apni progress PC aur phone dono par kholo.'],
+ ['Download','Phone walon ke liye download page ab live hai.']
 ];
 function seenGet(){try{return localStorage.getItem('bsb_seen')}catch(e){return null}}
 function seenSet(){try{localStorage.setItem('bsb_seen',BUILD)}catch(e){}}
