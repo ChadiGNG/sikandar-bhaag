@@ -208,6 +208,16 @@ p{margin:0}
 .hud .sc .mult i{font-style:normal;font-family:var(--display);font-size:11px;color:#ffb81c}
 .hud .sc .mult b{display:inline;font-size:18px;color:#fff}
 .hud .sc .mult.up{animation:bhurt .3s}
+.lgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lgc{background:#0b2a26;border:2px solid var(--line);border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;gap:2px;align-items:center;min-width:0}
+.lgc b{font-family:var(--display);font-weight:400;font-size:13px}
+.lgc small{color:var(--muted);font-size:11px;text-align:center;font-weight:700}
+.lgc.done{opacity:.55}.lgc.done::after{content:"\2713";color:var(--gold);font-weight:900}
+.lgc.now{border-color:var(--gold);background:#1b4a3f}
+.lgc.big7{grid-column:span 2}
+.shr{display:flex;gap:8px}.shr .btn{flex:1}
+.ach{opacity:.5}.ach.on{opacity:1}
+#v-prof h3 .muted{font-size:14px}
 .newl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;text-align:left}
 .newl li{background:#0004;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.3;font-weight:600}
 .newl li b{display:block;color:var(--gold);font-family:var(--display);font-weight:400;font-size:14px;margin-bottom:2px}
@@ -344,6 +354,29 @@ p{margin:0}
       <button class="btn" id="setClose" style="margin-top:12px">Band karo</button>
     </div>
   </div>
+  <div id="loginUI" class="sheet" hidden style="z-index:63" role="dialog" aria-label="Roz ka inaam">
+    <div class="box">
+      <div class="big">Roz ka inaam</div>
+      <p class="muted" id="lgTx"></p>
+      <div class="lgrid" id="lgGrid"></div>
+      <button class="btn" id="lgGo">Inaam lo</button>
+    </div>
+  </div>
+  <div id="tutUI" class="sheet" hidden style="z-index:64" role="dialog" aria-label="Kaise khelein">
+    <div class="box" style="max-height:88%;overflow-y:auto">
+      <div class="big">Kaise khelein</div>
+      <ul class="newl">
+        <li><b>Left / Right swipe</b>Lane badlo</li>
+        <li><b>Upar swipe</b>Jump karo</li>
+        <li><b>Neeche swipe</b>Slide karo</li>
+        <li><b>Double tap</b>Rickshaw chalao (shop se ya Chai se kharido)</li>
+        <li><b>Notes uthao</b>Paisa kamao, characters aur skins kharido</li>
+        <li><b>Biryani uthao</b>Score multiplier x1 se x6 tak barhta hai</li>
+        <li><b>Chai uthao</b>Crash ke baad revive ya rickshaw ke liye</li>
+      </ul>
+      <button class="btn" id="tutGo">Samajh gaya!</button>
+    </div>
+  </div>
   <div id="newUI" class="sheet" hidden style="z-index:65" role="dialog" aria-label="Naya kya hai">
     <div class="box" style="max-height:82%;overflow-y:auto">
       <div class="big">Naya kya hai?</div>
@@ -421,6 +454,8 @@ p{margin:0}
         <div class="kv"><span>Best</span><b id="ovBest">0</b></div>
         <div class="kv"><span>Notes kamaye</span><b id="ovNotes">0</b></div>
         <div class="kv"><span>Safar</span><b id="ovMap">-</b></div>
+        <div id="ovAch" class="list" hidden style="gap:4px;font-weight:800;color:var(--gold);font-size:14px"></div>
+        <div class="shr"><button class="btn sm ghost" id="shBtn">Share</button><button class="btn sm ghost" id="shWa">WhatsApp</button></div>
         <button class="btn" id="againBtn">Dobara Bhaago</button>
         <button class="btn ghost" id="menuBtn">Menu</button>
       </div>
@@ -452,7 +487,7 @@ p{margin:0}
 <script>
 (function(){
 'use strict';
-var BUILD='2026.12.21.10';
+var BUILD='2026.12.22.01';
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var fmt=function(n){return Math.floor(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')};
@@ -763,8 +798,8 @@ function dcRender(){
 }
 /* ---------- language (Roman Urdu / English) ---------- */
 var LANG=(S.lang==='en')?'en':'ur';
-var EN={"Farhan ab sabse taqatwar: Root Access ability. Price Rs 250,000.":"Farhan is now the strongest: Root Access ability. Price Rs 250,000.","Root Access: shield + muft revive + x4 shuru, hack se chumbak aur double notes, har 45s muft rickshaw, notes 50% zyada":"Root Access: starts with shield, free revive and x4, hack turns on magnet and double notes, free rickshaw every 45s, 50% more notes","Hack: Chumbak + Double!":"Hack: Magnet + Double!","Auto Rickshaw!":"Auto Rickshaw!","Farhan ka hack":`Farhan's hack`,"Kuch gadbad ho gayi:": "Something went wrong:", "Dobara load karo": "Reload", "Seedha saada hero": "Simple, plain hero", "Har note par 10% zyada paisa": "10% more money per note", "Jump 20% oonchi": "Jumps 20% higher", "Chumbak 3 second zyada": "Magnet lasts 3 seconds longer", "Rickshaw 5 second zyada chalti hai": "Rickshaw lasts 5 seconds longer", "Run shield ke saath shuru": "Starts every run with a shield", "Run double paisa ke saath shuru": "Starts every run with double money", "Har note par 25% zyada paisa": "25% more money per note", "Shield ke saath shuru, jump 10% oonchi": "Starts with a shield, jumps 10% higher", "Track par chai zyada milti hai": "More chai on the track", "Gifts zyada milte hain": "More gifts", "Double paisa 15 second se shuru": "Starts with 15 seconds of double money", "Jump 35% oonchi": "Jumps 35% higher", "Rickshaw 8 second zyada chalti hai": "Rickshaw lasts 8 seconds longer", "Har run mein ek muft revive": "One free revive every run", "Har note par 40% zyada paisa": "40% more money per note", "Hack: har 20 second mein chumbak khud on. Notes 15% zyada": "Hack: magnet turns on by itself every 20 seconds. 15% more money per note", "Viral Start: Biryani x3 se shuru. Shield ke saath, rickshaw 6 second zyada": "Viral Start: starts at Biryani x3 with a shield. Rickshaw lasts 6 seconds longer", "Gold Play Button: har 40 second mein shield khud wapas. Notes 25% zyada, double paisa shuru mein": "Gold Play Button: shield comes back by itself every 40 seconds. 25% more money per note, starts with double money", "Roshniyon ka sheher": "City of lights", "Lahore Lahore hai": "Lahore is Lahore", "Margalla ke saath": "Beside the Margalla hills", "Choodiyon ka sheher": "City of bangles", "Auliya ka sheher": "City of saints", "Qissa Khwani ka sheher": "City of Qissa Khwani", "Pahadon ka sheher": "City of mountains", "Ghanta Ghar ka sheher": "City of the Clock Tower", "Pindi stadium ke saath": "By the Pindi stadium", "Sports ka sheher": "City of sports", "Barf aur pine ke darakht": "Snow and pine trees", "Samundar kinaray": "By the sea", "Baltit Fort aur barfeeli choti": "Baltit Fort and snowy peaks", "Pakistan ka Switzerland": "The Switzerland of Pakistan", "Chumbak": "Magnet", "Notes door se kheench leta hai": "Pulls notes in from far away", "Dhaal": "Shield", "Ek takkar se bacha leti hai": "Saves you from one crash", "Double Paisa": "Double Score", "Score double": "Double score", "Udaan": "Flight", "Hawa mein uro, kuch nahi lagta": "Fly through the air, nothing can hit you", "Uchal Joota": "Jump Shoes", "Bohat oonchi jump": "Very high jump", "Double Note Dhamaka": "Double Note Blast", "Har note ka double paisa": "Double money for every note", "Double score aur zyada boosts": "Double score and more boosts", "Mehngai Special": "Inflation Special", "Har note ka teen guna paisa": "Triple money for every note", "Baarish Run": "Rain Run", "Baarish mein 1.5x notes aur zyada boosts": "Rain brings 1.5x notes and more boosts", "Raat Ki Race": "Night Race", "Raat ka mahol aur double score": "Night atmosphere and double score", "Karachi ki biryani! +Rs 300": "Karachi biryani! +Rs 300", "Garam samosa! +Rs 100": "Hot samosa! +Rs 100", "Meethi jalebi! +Rs 600": "Sweet jalebi! +Rs 600", "Maza aa gaya! +Rs 1,200": "Delicious! +Rs 1,200", "Chai Ka Cup": "Cup of Chai", "Chumbak boost": "Magnet boost", "Dhaal mil gayi": "You got a shield", "Uchal Joota boost": "Jump Shoes boost", "Udaan boost": "Flight boost", "Sone Ka Tamgha": "Gold Medal", "Rare! +Rs 5,000 aur 1 Chai": "Rare! +Rs 5,000 and 1 Chai", "Mil gaya": "Claimed", "Inaam lo": "Claim reward", "Jari hai": "In progress", "Bonus lo": "Claim bonus", "Bonus mil gaya!": "Bonus claimed!", "Daily challenge poora! Event tab se inaam lo": "Daily challenge complete! Claim your reward in the Event tab", "Inaam lena baaqi hai!": "Reward ready to claim!", "Aasaan: kam rukawatein, dheemi speed. Score x1, notes x1": "Easy: fewer obstacles, slower speed. Score x1, notes x1", "Tez speed, zyada rukawatein. Score x1.5, notes x1.6": "Fast speed, more obstacles. Score x1.5, notes x1.6", "Bohat tez, kam boosts. Score x2, notes x2.2": "Very fast, fewer boosts. Score x2, notes x2.2", "Swipe: left right = lane, upar = jump, neeche = slide. Double tap = Rickshaw": "Swipe: left/right = lane, up = jump, down = slide. Double tap = Rickshaw", "BOSS aaya!": "BOSS incoming!", "Boss haar gaya!": "Boss defeated!", "Rickshaw khatam!": "Rickshaw over!", "Rickshaw khatam": "Rickshaw over", "Sambhal ke!": "Careful!", "Sab kuch tor do": "Smash everything", "Hack: Chumbak on!": "Hack: Magnet on!", "Gold Button: Shield wapas!": "Gold Button: Shield is back!", "Sab se zyada!": "Maximum!", "Score barh gaya": "Score boosted", "Fauji ka muft revive! Wapas bhaago.": `The soldier's free revive! Back to running.`, "Muft Revive": "Free Revive", "Chai ne bacha liya!": "Chai saved you!", "Wapas bhaago": "Back to running", "Aap": "You", "Aapka record": "Your record", "Top score toot gaya": "Top score beaten", "Toot gaya!": "Beaten!", "Naya Record!": "New Record!", "Multan tak pohonch gaye!": "You reached Multan!", "Takkar!": "Crash!", "Naya record!": "New record!", "Ye username pehle se kisi ne le liya. Doosra chuno.": "This username is already taken. Pick another.", "Username ya password galat hai.": "Wrong username or password.", "Password kam az kam 6 haroof ka ho.": "Password must be at least 6 characters.", "Naye account band hain (Supabase settings).": "New accounts are disabled (Supabase settings).", "Supabase ne email format reject kiya. ACC_DOMAIN badalna padega.": "Supabase rejected the email format. ACC_DOMAIN must be changed.", "Thodi der baad dobara koshish karo.": "Please try again in a little while.", [`Supabase mein "Confirm email" band karna hoga.`]: `"Confirm email" must be turned off in Supabase.`, "Account banao": "Create account", "Username aur password chuno. Password yaad rakhna, bhool gaye to wapas nahi milega.": `Choose a username and password. Remember your password: if you forget it, it can't be recovered.`, "Apna username aur password likho.": "Enter your username and password.", "Pehle se account hai? Login": "Already have an account? Login", "Naya account banao": "Create a new account", "Username 3 se 14 haroof ka ho: A-Z, 0-9 ya _ (space nahi).": "Username must be 3 to 14 characters: A-Z, 0-9 or _ (no spaces).", "Dono password ek jaise nahi hain.": "The two passwords do not match.", "Account ban gaya! Progress save ho gayi.": "Account created! Progress saved.", "Account ban gaya.": "Account created.", "Login ho gaya! Progress aa gayi.": "Logged in! Your progress is back.", "Login ho gaya! Is phone ki progress save ho gayi.": `Logged in! This device's progress was saved.`, "Apna naam likho": "Enter your name", "Naam badlo": "Change name", "Kam az kam 2 harf ka naam likho": "Name must be at least 2 letters", "Account ka naam badal nahi sakte": `You can't change an account's name here`, "Game ko app ki tarah kholo, poori screen par aur internet ke baghair bhi.": "Open the game like an app: full screen, even without internet.", "Baad mein": "Later", "Samajh gaya": "Got it", "Daily Challenges": "Daily Challenges", "Abhi chal raha hai": "Happening now", "Agla event": "Next event", "Aane wale events": "Upcoming events", "Khelte raho": "Keep playing", "Event ka intezar": "Waiting for the event", "Chai se Rickshaw": "Rickshaw for Chai", "1 rickshaw mil gayi!": "You got 1 rickshaw!", "Chai kam hai": "Not enough chai", "Bachat wala pack": "Value pack", "Ek baar ke liye": "For one use", "Paise kam hain": "Not enough money", "Ek cup": "One cup", "Chuna hua": "Selected", "Chuno": "Select", "Sirf photo chuno": "Please choose a photo", "Ye photo use nahi ho saki": "This photo could not be used", "Photo lag gayi!": "Photo updated!", "Ye photo khul nahi saki": `This photo couldn't be opened`, "Photo badlo ya hatao": "Change or remove photo", "Profile photo lagao": "Add profile photo", "Photo hatao": "Remove photo", "Naam hata diya": "Name removed", "AAPKI POSITION": "YOUR POSITION", "Leaderboard load ho raha hai...": "Loading leaderboard...", "Online leaderboard abhi on nahi hai. Sirf aapke apne numbers dikh rahe hain.": "The online leaderboard is off right now. Only your own numbers are shown.", "Load ho raha hai...": "Loading...", "Leaderboard abhi load nahi hua.": "The leaderboard could not be loaded.", "Abhi koi score nahi. Pehla run khelo!": "No scores yet. Play the first run!", "Naam aur photo sab ko dikhegi jo yeh game kholta hai.": "Your name and photo are visible to everyone who opens this game.", "Aapka score online save nahi ho paya.": "Your score could not be saved online.", "Phone ke hisaab se khud quality set hoti hai.": "Quality is set automatically for your phone.", "Slow phone ke liye. Game smooth chalegi.": "For slow phones. The game runs smoother.", "Sabse achhi quality.": "Best quality.", "Account: nahi hai": "Account: none", "Logout ho gaya": "Logged out", "Banao / Login": "Create / Login", "Record dekho": "See the record", "Run ke dauran upar kone mein leaderboard ke top score wale ki photo, naam aur score dikhta hai, aur kitna score baaki hai. Record toota to alert aata hai.": `During a run, the top-right corner shows the leaderboard leader's photo, name and score, and how much score is left to beat it. You get an alert when you break the record.`, "Shehar rukte nahi": "Cities never stop", "Multan ke baad bhi naye shehar aate rehte hain, run kabhi ek hi map par nahi atakta.": "New cities keep coming after Multan, so a run never gets stuck on one map.", "Leaderboard": "Leaderboard", "Top 10 dikhte hain, neeche aapki apni position. Profile photo bhi laga sakte ho.": "The top 10 are shown, with your own position below. You can also add a profile photo.", "Roz 3 naye challenges. Poore karo aur Rs aur Chai inaam lo. Event tab ya home par dekho.": "3 new challenges every day. Complete them and win Rs and Chai. Check the Event tab or Home.", "Naye characters": "New characters", "Farhan Developer, Jaffer Youtuber aur Sohail Youtuber, har ek ki khaas ability ke saath.": "Farhan Developer, Jaffer Youtuber and Sohail Youtuber, each with a special ability.", "Menu aur har shehar ka apna music. Settings mein on/off.": "Menu music and a different track for every city. Turn it on/off in Settings.", "Game ka naya version tayyar hai. Naya APK download karke install karo.": "A new version of the game is ready. Download and install the new APK.", "Game ka naya version tayyar hai. Update dabao, bas ek second lagega.": "A new version of the game is ready. Tap Update, it only takes a second.", "APK download karo": "Download APK", "Update karo": "Update", "Update ho raha hai...": "Updating...", "· Naya kya hai": `· What's new`, "Bhaago!": "Run!", "Swipe karo: left right lane, upar jump, neeche slide.": "Swipe left/right to change lane, up to jump, down to slide.", "Track par Chai uthao: revive aur rickshaw ke kaam aati hai. Biryani se score x badhta hai.": "Pick up Chai on the track: it is used for revives and rickshaws. Biryani raises your score multiplier.", "Home screen par add karo": "Add to Home Screen", "Add karo": "Add", "Naya update aaya!": "New update!", "Awaaz": "Sound", "Naya kya hai": `What's new`, "Band karo": "Close", "Naya kya hai?": `What's new?`, "Chalo khelein": `Let's play`, "Leaderboard par yehi naam dikhega.": "This name will show on the leaderboard.", "Shuru karo": "Start", "Apni progress (paise, characters) safe rakho aur wahi account PC aur phone dono par kholo. Password ke saath, ek minute ka kaam.": "Keep your progress (money, characters) safe and open the same account on both PC and phone. It takes a minute with a password.", "Ruk gaye": "Paused", "Jari rakho": "Resume", "Menu par jao": "Go to menu", "Chai se bacho?": "Revive with chai?", "Nahi, khatam": "No, end run", "Notes kamaye": "Notes earned", "Safar": "Journey", "Dobara Bhaago": "Run again", "Aapke paise": "Your money", "Aapki chai": "Your chai", "Awaaz on off": "Sound on/off", "Mushkil level": "Difficulty", "Aapka naam": "Your name", "Naam likho": "Write your name", "Password (kam az kam 6)": "Password (at least 6)", "Password dobara": "Repeat password", "Password dobara likho": "Repeat password", "Guest (account nahi)": "Guest (no account)", "Photo badlo": "Change photo", "Naam save karo": "Save name", "Account banao taake progress PC aur phone dono par khule. Pehle se account hai to Login karo.": "Create an account so your progress opens on both PC and phone. Already have one? Log in.", "Username badlo": "Change username", "Password badlo": "Change password", "Naya username": "New username", "Purana password": "Old password", "Naya password (kam az kam 6)": "New password (at least 6)", "Naya password dobara": "Repeat new password", "Badalne ke liye purana password likhna zaroori hai.": "You must enter your old password to make changes.", "Purana password galat hai.": "The old password is wrong.", "Naye password aur confirm ek jaise nahi.": "The new passwords do not match.", "Naya password purane jaisa nahi ho sakta.": "The new password cannot be the same as the old one.", "Naya username purane jaisa hai.": "The new username is the same as the old one.", "Password badal gaya!": "Password changed!", "Username badal gaya!": "Username changed!", [`Username badalne ke liye Supabase mein "Secure email change" band karna hoga. Abhi purana username chalega.`]: `To change usernames, "Secure email change" must be turned off in Supabase. Your old username still works.`, "Language": "Language", "Roman Urdu": "Roman Urdu", "English": "English", "Podium": "Podium", "Logout": "Logout", "Login": "Login", "Account": "Account", "Kam az kam 3 haroof ka username likho.": "Enter a username of at least 3 characters."};
-var RX=[[/^Kuch gadbad ho gayi: (.*)$/,'Something went wrong: $1'],
+var EN={"Roz ka inaam": "Daily reward", "Inaam lo": "Claim reward", "Theek hai": "OK", "Kaise khelein": "How to play", "Aaj ka inaam le liya. Kal phir aana!": `Today's reward claimed. Come back tomorrow!`, "Aaj ka inaam lo. Roz aao, streak barhao!": `Claim today's reward. Come every day to grow your streak!`, "Left / Right swipe": "Swipe left / right", "Lane badlo": "Change lane", "Upar swipe": "Swipe up", "Jump karo": "Jump", "Neeche swipe": "Swipe down", "Slide karo": "Slide", "Double tap": "Double tap", "Rickshaw chalao (shop se ya Chai se kharido)": "Use a Rickshaw (buy from the shop or with Chai)", "Notes uthao": "Collect notes", "Paisa kamao, characters aur skins kharido": "Earn money, buy characters and skins", "Biryani uthao": "Collect biryani", "Score multiplier x1 se x6 tak barhta hai": "Score multiplier grows from x1 to x6", "Chai uthao": "Collect chai", "Crash ke baad revive ya rickshaw ke liye": "For a revive after a crash or for a Rickshaw", "Samajh gaya!": "Got it!", "Share": "Share", "WhatsApp": "WhatsApp", "Pehle koi run khelo": "Play a run first", "Link copy ho gaya!": "Link copied!", "Copy nahi ho saka": "Could not copy", "Challenge: isse zyada score karo aur Rs 500 inaam pao!": "Challenge: score higher than this and win Rs 500!", "Challenge jeet gaye!": "Challenge won!", "Challenge jeet liya! +Rs 500": "Challenge won! +Rs 500", "Achievement:": "Achievement:", "Pehla Qadam": "First Step", "Pehli run khelo": "Play your first run", "Pakka Khiladi": "Seasoned Player", "50 runs khelo": "Play 50 runs", "Das Hazaari": "Ten Thousand", "10,000 score banao": "Score 10,000", "Lakhpati Score": "Lakh Score", "100,000 score banao": "Score 100,000", "Lamba Safar": "Long Journey", "Ek run mein 1,000 meter bhaago": "Run 1,000 meters in one run", "Shehar Shehar": "City to City", "Ek run mein 3 shehar paar karo": "Pass 3 cities in one run", "Pakistan Ghoom Liya": "Toured Pakistan", "Ek run mein 6 shehar paar karo": "Pass 6 cities in one run", "Note Collector": "Note Collector", "Ek run mein 150 notes uthao": "Collect 150 notes in one run", "Ameer Aadmi": "Rich Man", "Kul Rs 100,000 kamao": "Earn Rs 100,000 in total", "Poori Team": "Full Team", "5 characters kharido": "Buy 5 characters", "Ghanta Bhar": "An Hour In", "Kul 1 ghante tak khelo": "Play for 1 hour in total", "Rickshaw Raja": "Rickshaw King", "Rickshaw 10 baar chalao": "Use the Rickshaw 10 times", "Pakka Wada": "Promise Kept", "7 din ka login streak poora karo": "Complete a 7 day login streak", "Challenge Jeeta": "Challenge Won", "Kisi dost ka challenge todo": `Beat a friend's challenge`, "Fashion Star": "Fashion Star", "Koi skin kharido": "Buy any skin", "Kapde aur rickshaw ka rang badlo. Kapde aapke chune hue character par lagte hain.": "Change outfits and the Rickshaw color. Outfits apply to your selected character.", "Kapde": "Outfits", "Rickshaw ka rang": "Rickshaw color", "Aapke paas hai": "You own this", "Pehna hua": "Wearing", "Pehno": "Wear", "Kharido": "Buy", "Laga hua": "Applied", "Lagao": "Apply", "Paise kam hain": "Not enough money", "Original": "Original", "Sabz Hilali": "Green Crescent", "Neela Jaan": "Blue Jaan", "Shalwar Kameez": "Shalwar Kameez", "Gulabi Neon": "Pink Neon", "Sunset": "Sunset", "Kala Ninja": "Black Ninja", "Shahi Jamni": "Royal Purple", "Sunehri": "Golden", "Sabz": "Green", "Peeli Taxi": "Yellow Taxi", "Laal": "Red", "Neeli": "Blue", "Gulabi": "Pink", "Kala Gold": "Black Gold", "Dost ko challenge": "Challenge a friend", "Apna best score dost ko bhejo. Woh isse zyada karega to usko Rs 500 milenge.": "Send your best score to a friend. If they beat it, they get Rs 500.", "Dekho": "View", "Achievements": "Achievements", "Skins": "Skins", "Har din game kholo aur inaam lo. 7 din ka streak poora karo to bara inaam.": "Open the game every day and claim a reward. Complete a 7 day streak for a big prize.", "Shop mein Skins tab: kapde aur rickshaw ka rang badlo.": "New Skins tab in the shop: change outfits and Rickshaw color.", "15 achievements, har ek par inaam. Profile mein dekho.": "15 achievements, each with a reward. See them in Profile.", "Apna score WhatsApp ya link se bhejo. Dost harayega to usko Rs 500 milenge.": "Send your score by WhatsApp or link. If your friend beats it, they get Rs 500.", "Pehli baar khelne par chhota sa guide. Profile se dobara dekh sakte ho.": "A short guide on your first run. You can view it again from Profile.", "Fake score ab leaderboard par nahi chalenge.": "Fake scores no longer work on the leaderboard.", "Tutorial": "Tutorial", "Leaderboard hifazat": "Leaderboard protection","Farhan ab sabse taqatwar: Root Access ability. Price Rs 250,000.":"Farhan is now the strongest: Root Access ability. Price Rs 250,000.","Root Access: shield + muft revive + x4 shuru, hack se chumbak aur double notes, har 45s muft rickshaw, notes 50% zyada":"Root Access: starts with shield, free revive and x4, hack turns on magnet and double notes, free rickshaw every 45s, 50% more notes","Hack: Chumbak + Double!":"Hack: Magnet + Double!","Auto Rickshaw!":"Auto Rickshaw!","Farhan ka hack":`Farhan's hack`,"Kuch gadbad ho gayi:": "Something went wrong:", "Dobara load karo": "Reload", "Seedha saada hero": "Simple, plain hero", "Har note par 10% zyada paisa": "10% more money per note", "Jump 20% oonchi": "Jumps 20% higher", "Chumbak 3 second zyada": "Magnet lasts 3 seconds longer", "Rickshaw 5 second zyada chalti hai": "Rickshaw lasts 5 seconds longer", "Run shield ke saath shuru": "Starts every run with a shield", "Run double paisa ke saath shuru": "Starts every run with double money", "Har note par 25% zyada paisa": "25% more money per note", "Shield ke saath shuru, jump 10% oonchi": "Starts with a shield, jumps 10% higher", "Track par chai zyada milti hai": "More chai on the track", "Gifts zyada milte hain": "More gifts", "Double paisa 15 second se shuru": "Starts with 15 seconds of double money", "Jump 35% oonchi": "Jumps 35% higher", "Rickshaw 8 second zyada chalti hai": "Rickshaw lasts 8 seconds longer", "Har run mein ek muft revive": "One free revive every run", "Har note par 40% zyada paisa": "40% more money per note", "Hack: har 20 second mein chumbak khud on. Notes 15% zyada": "Hack: magnet turns on by itself every 20 seconds. 15% more money per note", "Viral Start: Biryani x3 se shuru. Shield ke saath, rickshaw 6 second zyada": "Viral Start: starts at Biryani x3 with a shield. Rickshaw lasts 6 seconds longer", "Gold Play Button: har 40 second mein shield khud wapas. Notes 25% zyada, double paisa shuru mein": "Gold Play Button: shield comes back by itself every 40 seconds. 25% more money per note, starts with double money", "Roshniyon ka sheher": "City of lights", "Lahore Lahore hai": "Lahore is Lahore", "Margalla ke saath": "Beside the Margalla hills", "Choodiyon ka sheher": "City of bangles", "Auliya ka sheher": "City of saints", "Qissa Khwani ka sheher": "City of Qissa Khwani", "Pahadon ka sheher": "City of mountains", "Ghanta Ghar ka sheher": "City of the Clock Tower", "Pindi stadium ke saath": "By the Pindi stadium", "Sports ka sheher": "City of sports", "Barf aur pine ke darakht": "Snow and pine trees", "Samundar kinaray": "By the sea", "Baltit Fort aur barfeeli choti": "Baltit Fort and snowy peaks", "Pakistan ka Switzerland": "The Switzerland of Pakistan", "Chumbak": "Magnet", "Notes door se kheench leta hai": "Pulls notes in from far away", "Dhaal": "Shield", "Ek takkar se bacha leti hai": "Saves you from one crash", "Double Paisa": "Double Score", "Score double": "Double score", "Udaan": "Flight", "Hawa mein uro, kuch nahi lagta": "Fly through the air, nothing can hit you", "Uchal Joota": "Jump Shoes", "Bohat oonchi jump": "Very high jump", "Double Note Dhamaka": "Double Note Blast", "Har note ka double paisa": "Double money for every note", "Double score aur zyada boosts": "Double score and more boosts", "Mehngai Special": "Inflation Special", "Har note ka teen guna paisa": "Triple money for every note", "Baarish Run": "Rain Run", "Baarish mein 1.5x notes aur zyada boosts": "Rain brings 1.5x notes and more boosts", "Raat Ki Race": "Night Race", "Raat ka mahol aur double score": "Night atmosphere and double score", "Karachi ki biryani! +Rs 300": "Karachi biryani! +Rs 300", "Garam samosa! +Rs 100": "Hot samosa! +Rs 100", "Meethi jalebi! +Rs 600": "Sweet jalebi! +Rs 600", "Maza aa gaya! +Rs 1,200": "Delicious! +Rs 1,200", "Chai Ka Cup": "Cup of Chai", "Chumbak boost": "Magnet boost", "Dhaal mil gayi": "You got a shield", "Uchal Joota boost": "Jump Shoes boost", "Udaan boost": "Flight boost", "Sone Ka Tamgha": "Gold Medal", "Rare! +Rs 5,000 aur 1 Chai": "Rare! +Rs 5,000 and 1 Chai", "Mil gaya": "Claimed", "Inaam lo": "Claim reward", "Jari hai": "In progress", "Bonus lo": "Claim bonus", "Bonus mil gaya!": "Bonus claimed!", "Daily challenge poora! Event tab se inaam lo": "Daily challenge complete! Claim your reward in the Event tab", "Inaam lena baaqi hai!": "Reward ready to claim!", "Aasaan: kam rukawatein, dheemi speed. Score x1, notes x1": "Easy: fewer obstacles, slower speed. Score x1, notes x1", "Tez speed, zyada rukawatein. Score x1.5, notes x1.6": "Fast speed, more obstacles. Score x1.5, notes x1.6", "Bohat tez, kam boosts. Score x2, notes x2.2": "Very fast, fewer boosts. Score x2, notes x2.2", "Swipe: left right = lane, upar = jump, neeche = slide. Double tap = Rickshaw": "Swipe: left/right = lane, up = jump, down = slide. Double tap = Rickshaw", "BOSS aaya!": "BOSS incoming!", "Boss haar gaya!": "Boss defeated!", "Rickshaw khatam!": "Rickshaw over!", "Rickshaw khatam": "Rickshaw over", "Sambhal ke!": "Careful!", "Sab kuch tor do": "Smash everything", "Hack: Chumbak on!": "Hack: Magnet on!", "Gold Button: Shield wapas!": "Gold Button: Shield is back!", "Sab se zyada!": "Maximum!", "Score barh gaya": "Score boosted", "Fauji ka muft revive! Wapas bhaago.": `The soldier's free revive! Back to running.`, "Muft Revive": "Free Revive", "Chai ne bacha liya!": "Chai saved you!", "Wapas bhaago": "Back to running", "Aap": "You", "Aapka record": "Your record", "Top score toot gaya": "Top score beaten", "Toot gaya!": "Beaten!", "Naya Record!": "New Record!", "Multan tak pohonch gaye!": "You reached Multan!", "Takkar!": "Crash!", "Naya record!": "New record!", "Ye username pehle se kisi ne le liya. Doosra chuno.": "This username is already taken. Pick another.", "Username ya password galat hai.": "Wrong username or password.", "Password kam az kam 6 haroof ka ho.": "Password must be at least 6 characters.", "Naye account band hain (Supabase settings).": "New accounts are disabled (Supabase settings).", "Supabase ne email format reject kiya. ACC_DOMAIN badalna padega.": "Supabase rejected the email format. ACC_DOMAIN must be changed.", "Thodi der baad dobara koshish karo.": "Please try again in a little while.", [`Supabase mein "Confirm email" band karna hoga.`]: `"Confirm email" must be turned off in Supabase.`, "Account banao": "Create account", "Username aur password chuno. Password yaad rakhna, bhool gaye to wapas nahi milega.": `Choose a username and password. Remember your password: if you forget it, it can't be recovered.`, "Apna username aur password likho.": "Enter your username and password.", "Pehle se account hai? Login": "Already have an account? Login", "Naya account banao": "Create a new account", "Username 3 se 14 haroof ka ho: A-Z, 0-9 ya _ (space nahi).": "Username must be 3 to 14 characters: A-Z, 0-9 or _ (no spaces).", "Dono password ek jaise nahi hain.": "The two passwords do not match.", "Account ban gaya! Progress save ho gayi.": "Account created! Progress saved.", "Account ban gaya.": "Account created.", "Login ho gaya! Progress aa gayi.": "Logged in! Your progress is back.", "Login ho gaya! Is phone ki progress save ho gayi.": `Logged in! This device's progress was saved.`, "Apna naam likho": "Enter your name", "Naam badlo": "Change name", "Kam az kam 2 harf ka naam likho": "Name must be at least 2 letters", "Account ka naam badal nahi sakte": `You can't change an account's name here`, "Game ko app ki tarah kholo, poori screen par aur internet ke baghair bhi.": "Open the game like an app: full screen, even without internet.", "Baad mein": "Later", "Samajh gaya": "Got it", "Daily Challenges": "Daily Challenges", "Abhi chal raha hai": "Happening now", "Agla event": "Next event", "Aane wale events": "Upcoming events", "Khelte raho": "Keep playing", "Event ka intezar": "Waiting for the event", "Chai se Rickshaw": "Rickshaw for Chai", "1 rickshaw mil gayi!": "You got 1 rickshaw!", "Chai kam hai": "Not enough chai", "Bachat wala pack": "Value pack", "Ek baar ke liye": "For one use", "Paise kam hain": "Not enough money", "Ek cup": "One cup", "Chuna hua": "Selected", "Chuno": "Select", "Sirf photo chuno": "Please choose a photo", "Ye photo use nahi ho saki": "This photo could not be used", "Photo lag gayi!": "Photo updated!", "Ye photo khul nahi saki": `This photo couldn't be opened`, "Photo badlo ya hatao": "Change or remove photo", "Profile photo lagao": "Add profile photo", "Photo hatao": "Remove photo", "Naam hata diya": "Name removed", "AAPKI POSITION": "YOUR POSITION", "Leaderboard load ho raha hai...": "Loading leaderboard...", "Online leaderboard abhi on nahi hai. Sirf aapke apne numbers dikh rahe hain.": "The online leaderboard is off right now. Only your own numbers are shown.", "Load ho raha hai...": "Loading...", "Leaderboard abhi load nahi hua.": "The leaderboard could not be loaded.", "Abhi koi score nahi. Pehla run khelo!": "No scores yet. Play the first run!", "Naam aur photo sab ko dikhegi jo yeh game kholta hai.": "Your name and photo are visible to everyone who opens this game.", "Aapka score online save nahi ho paya.": "Your score could not be saved online.", "Phone ke hisaab se khud quality set hoti hai.": "Quality is set automatically for your phone.", "Slow phone ke liye. Game smooth chalegi.": "For slow phones. The game runs smoother.", "Sabse achhi quality.": "Best quality.", "Account: nahi hai": "Account: none", "Logout ho gaya": "Logged out", "Banao / Login": "Create / Login", "Record dekho": "See the record", "Run ke dauran upar kone mein leaderboard ke top score wale ki photo, naam aur score dikhta hai, aur kitna score baaki hai. Record toota to alert aata hai.": `During a run, the top-right corner shows the leaderboard leader's photo, name and score, and how much score is left to beat it. You get an alert when you break the record.`, "Shehar rukte nahi": "Cities never stop", "Multan ke baad bhi naye shehar aate rehte hain, run kabhi ek hi map par nahi atakta.": "New cities keep coming after Multan, so a run never gets stuck on one map.", "Leaderboard": "Leaderboard", "Top 10 dikhte hain, neeche aapki apni position. Profile photo bhi laga sakte ho.": "The top 10 are shown, with your own position below. You can also add a profile photo.", "Roz 3 naye challenges. Poore karo aur Rs aur Chai inaam lo. Event tab ya home par dekho.": "3 new challenges every day. Complete them and win Rs and Chai. Check the Event tab or Home.", "Naye characters": "New characters", "Farhan Developer, Jaffer Youtuber aur Sohail Youtuber, har ek ki khaas ability ke saath.": "Farhan Developer, Jaffer Youtuber and Sohail Youtuber, each with a special ability.", "Menu aur har shehar ka apna music. Settings mein on/off.": "Menu music and a different track for every city. Turn it on/off in Settings.", "Game ka naya version tayyar hai. Naya APK download karke install karo.": "A new version of the game is ready. Download and install the new APK.", "Game ka naya version tayyar hai. Update dabao, bas ek second lagega.": "A new version of the game is ready. Tap Update, it only takes a second.", "APK download karo": "Download APK", "Update karo": "Update", "Update ho raha hai...": "Updating...", "· Naya kya hai": `· What's new`, "Bhaago!": "Run!", "Swipe karo: left right lane, upar jump, neeche slide.": "Swipe left/right to change lane, up to jump, down to slide.", "Track par Chai uthao: revive aur rickshaw ke kaam aati hai. Biryani se score x badhta hai.": "Pick up Chai on the track: it is used for revives and rickshaws. Biryani raises your score multiplier.", "Home screen par add karo": "Add to Home Screen", "Add karo": "Add", "Naya update aaya!": "New update!", "Awaaz": "Sound", "Naya kya hai": `What's new`, "Band karo": "Close", "Naya kya hai?": `What's new?`, "Chalo khelein": `Let's play`, "Leaderboard par yehi naam dikhega.": "This name will show on the leaderboard.", "Shuru karo": "Start", "Apni progress (paise, characters) safe rakho aur wahi account PC aur phone dono par kholo. Password ke saath, ek minute ka kaam.": "Keep your progress (money, characters) safe and open the same account on both PC and phone. It takes a minute with a password.", "Ruk gaye": "Paused", "Jari rakho": "Resume", "Menu par jao": "Go to menu", "Chai se bacho?": "Revive with chai?", "Nahi, khatam": "No, end run", "Notes kamaye": "Notes earned", "Safar": "Journey", "Dobara Bhaago": "Run again", "Aapke paise": "Your money", "Aapki chai": "Your chai", "Awaaz on off": "Sound on/off", "Mushkil level": "Difficulty", "Aapka naam": "Your name", "Naam likho": "Write your name", "Password (kam az kam 6)": "Password (at least 6)", "Password dobara": "Repeat password", "Password dobara likho": "Repeat password", "Guest (account nahi)": "Guest (no account)", "Photo badlo": "Change photo", "Naam save karo": "Save name", "Account banao taake progress PC aur phone dono par khule. Pehle se account hai to Login karo.": "Create an account so your progress opens on both PC and phone. Already have one? Log in.", "Username badlo": "Change username", "Password badlo": "Change password", "Naya username": "New username", "Purana password": "Old password", "Naya password (kam az kam 6)": "New password (at least 6)", "Naya password dobara": "Repeat new password", "Badalne ke liye purana password likhna zaroori hai.": "You must enter your old password to make changes.", "Purana password galat hai.": "The old password is wrong.", "Naye password aur confirm ek jaise nahi.": "The new passwords do not match.", "Naya password purane jaisa nahi ho sakta.": "The new password cannot be the same as the old one.", "Naya username purane jaisa hai.": "The new username is the same as the old one.", "Password badal gaya!": "Password changed!", "Username badal gaya!": "Username changed!", [`Username badalne ke liye Supabase mein "Secure email change" band karna hoga. Abhi purana username chalega.`]: `To change usernames, "Secure email change" must be turned off in Supabase. Your old username still works.`, "Language": "Language", "Roman Urdu": "Roman Urdu", "English": "English", "Podium": "Podium", "Logout": "Logout", "Login": "Login", "Account": "Account", "Kam az kam 3 haroof ka username likho.": "Enter a username of at least 3 characters."};
+var RX=[[/^Din (\d)$/,'Day $1'],[/^Streak: (\d+) din$/,'Streak: $1 days'],[/^(.+) ne ([\d,]+) score kiya$/,'$1 scored $2'],[/^(.+) ka score toot gaya$/,`$1's score is beaten`],[/^Kuch gadbad ho gayi: (.*)$/,'Something went wrong: $1'],
  [/^Kuch masla aaya \((.*)\)\. Dobara koshish karo\.$/,'Something went wrong ($1). Please try again.'],
  [/^(\d+) notes jama karo$/,'Collect $1 notes'],
  [/^Kul (\d+) meter bhaago$/,'Run $1 meters in total'],
@@ -934,6 +969,236 @@ function renderProfile(){
   sc.appendChild(vr);v.appendChild(sc);
 }
 
+/* ---------- retention features: login streak, share, tutorial, achievements, skins ---------- */
+var SHARE_BASE='https://chadigng.github.io/sikandar-bhaag/';
+function dayKeyOff(off){var d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function popOpen(){return ['newUI','updUI','nameUI','a2hs','accAsk','accUI','loginUI','tutUI','setUI'].some(function(i){var e=document.getElementById(i);return e&&!e.hidden})}
+
+/* daily login streak */
+var LS_REW=[{m:200},{m:300},{m:500},{m:700,c:1},{m:1000},{m:1500,c:1},{m:3000,c:2,r:1}];
+function lsInfo(){
+  var ls=S.ls||{d:'',n:0},t=dayKeyOff(0);
+  if(ls.d===t)return {claimed:true,n:ls.n||1};
+  return {claimed:false,n:(ls.d===dayKeyOff(-1))?((ls.n||0)%7)+1:1};
+}
+function lsText(r){var a=['Rs '+fmt(r.m)];if(r.c)a.push(r.c+' Chai');if(r.r)a.push(r.r+' Rickshaw');return a.join(' + ')}
+function lgRender(){
+  var inf=lsInfo(),g=$('#lgGrid');g.innerHTML='';
+  LS_REW.forEach(function(r,i){
+    var d=i+1,c=el('div','lgc'+(d===7?' big7':'')),done=inf.claimed?d<=inf.n:d<inf.n,now=!inf.claimed&&d===inf.n;
+    if(done)c.classList.add('done');if(now)c.classList.add('now');
+    c.appendChild(el('b','','Din '+d));c.appendChild(el('small','',lsText(r)));g.appendChild(c);
+  });
+  $('#lgTx').textContent=inf.claimed?'Aaj ka inaam le liya. Kal phir aana!':'Aaj ka inaam lo. Roz aao, streak barhao!';
+  $('#lgGo').textContent=inf.claimed?'Theek hai':'Inaam lo';
+}
+function lgOpen(){lgRender();$('#loginUI').hidden=false}
+$('#lgGo').addEventListener('click',function(){
+  var inf=lsInfo();
+  if(!inf.claimed){
+    var r=LS_REW[inf.n-1];S.money+=r.m;S.chai=(S.chai||0)+(r.c||0);S.rick=(S.rick||0)+(r.r||0);
+    S.ls={d:dayKeyOff(0),n:inf.n};save();refreshTop();try{SFX.buy()}catch(e){}
+    toast(lsText(r));achNow();
+  }
+  $('#loginUI').hidden=true;if(cur==='prof')renderProfile();
+});
+var lgShown=false;
+function maybeLogin(){
+  if(lgShown||inGame||!S.name||cur!=='home'||popOpen())return;
+  if(lsInfo().claimed){lgShown=true;return}
+  lgShown=true;lgOpen();
+}
+setInterval(maybeLogin,3300);
+
+/* tutorial */
+var tutCb=null;
+function tutShow(cb){tutCb=cb||null;$('#tutUI').hidden=false}
+function tutGate(fn){if(S.tut){fn();return}tutShow(fn)}
+$('#tutGo').addEventListener('click',function(){
+  $('#tutUI').hidden=true;var f=tutCb;tutCb=null;
+  if(!S.tut){S.tut=1;save()}
+  if(f)f();
+});
+
+/* share + friend challenge */
+function shareLink(score){return SHARE_BASE+'?c='+Math.floor(score)+'&n='+encodeURIComponent((S.name||'Player').slice(0,14))}
+function shareText(score){
+  return LANG==='en'
+    ?'I scored '+fmt(score)+' in Bhaag Sikandar Bhaag! Can you beat me? '+shareLink(score)
+    :'Maine Bhaag Sikandar Bhaag mein '+fmt(score)+' score kiya! Mera record toro: '+shareLink(score);
+}
+function copyText(t){
+  function fb(){var ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0;left:-999px';document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'Link copy ho gaya!':'Copy nahi ho saka')}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast('Link copy ho gaya!')},fb);else fb();
+}
+function doShare(score){
+  if(!(score>0)){toast('Pehle koi run khelo');return}
+  var t=shareText(score);
+  if(navigator.share){navigator.share({text:t}).catch(function(){});return}
+  copyText(t);
+}
+function doWa(score){
+  if(!(score>0)){toast('Pehle koi run khelo');return}
+  var a=document.createElement('a');a.href='https://wa.me/?text='+encodeURIComponent(shareText(score));a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+}
+$('#shBtn').addEventListener('click',function(){doShare(G?G.sc:0)});
+$('#shWa').addEventListener('click',function(){doWa(G?G.sc:0)});
+(function(){
+  try{
+    var q=new URLSearchParams(location.search),c=parseInt(q.get('c'),10),n=(q.get('n')||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').trim().slice(0,14);
+    if(c>=100&&c<=99999999&&n){
+      if(!S.chal||S.chal.s!==c||S.chal.n!==n){S.chal={s:c,n:n,done:0};save()}
+      if(history.replaceState)history.replaceState(null,'',location.pathname);
+    }
+  }catch(e){}
+})();
+function chalStrip(){
+  var old=$('#chalStrip');if(old)old.remove();
+  var ds=$('#dcStrip');if(!ds||!S.chal||S.chal.done)return;
+  var s=document.createElement('div');s.id='chalStrip';s.className=ds.className;s.style.cursor='default';
+  s.innerHTML='<span><b></b><small></small></span>';
+  s.querySelector('b').textContent=S.chal.n+' ne '+fmt(S.chal.s)+' score kiya';
+  s.querySelector('small').textContent='Challenge: isse zyada score karo aur Rs 500 inaam pao!';
+  ds.parentNode.insertBefore(s,ds);
+}
+var _rh=renderHome;renderHome=function(){_rh();chalStrip()};
+var _ht=hiTick;hiTick=function(s){_ht(s);if(S.chal&&!S.chal.done&&G&&!G.chalSeen&&s>S.chal.s){G.chalSeen=1;banner('Challenge jeet gaye!',S.chal.n+' ka score toot gaya')}};
+
+/* achievements */
+var ACH=[
+ {id:'first',n:'Pehla Qadam',d:'Pehli run khelo',r:100,f:function(){return S.runs>=1}},
+ {id:'runs50',n:'Pakka Khiladi',d:'50 runs khelo',r:1000,f:function(){return S.runs>=50}},
+ {id:'s10k',n:'Das Hazaari',d:'10,000 score banao',r:500,f:function(){return S.best>=10000}},
+ {id:'s100k',n:'Lakhpati Score',d:'100,000 score banao',r:3000,f:function(){return S.best>=100000}},
+ {id:'d1000',n:'Lamba Safar',d:'Ek run mein 1,000 meter bhaago',r:500,f:function(g){return !!g&&g.dist>=1000}},
+ {id:'st3',n:'Shehar Shehar',d:'Ek run mein 3 shehar paar karo',r:800,f:function(g){return !!g&&g.stage>=3}},
+ {id:'st6',n:'Pakistan Ghoom Liya',d:'Ek run mein 6 shehar paar karo',r:2500,f:function(g){return !!g&&g.stage>=6}},
+ {id:'nc150',n:'Note Collector',d:'Ek run mein 150 notes uthao',r:600,f:function(g){return !!g&&g.nc>=150}},
+ {id:'rich',n:'Ameer Aadmi',d:'Kul Rs 100,000 kamao',r:1000,f:function(){return S.earned>=100000}},
+ {id:'chars5',n:'Poori Team',d:'5 characters kharido',r:1000,f:function(){return S.own.length>=5}},
+ {id:'hour',n:'Ghanta Bhar',d:'Kul 1 ghante tak khelo',r:1500,f:function(){return S.play>=3600}},
+ {id:'rick10',n:'Rickshaw Raja',d:'Rickshaw 10 baar chalao',r:700,f:function(){return (S.rku||0)>=10}},
+ {id:'streak7',n:'Pakka Wada',d:'7 din ka login streak poora karo',r:1500,f:function(){return !!S.ls&&S.ls.n>=7}},
+ {id:'chal',n:'Challenge Jeeta',d:'Kisi dost ka challenge todo',r:500,f:function(){return (S.chalWin||0)>=1}},
+ {id:'skin',n:'Fashion Star',d:'Koi skin kharido',r:500,f:function(){return (S.skOwn||[0]).length>1||(S.rkOwn||[0]).length>1}}
+];
+function achCheck(g){
+  S.ach=S.ach||{};var out=[];
+  ACH.forEach(function(a){if(!S.ach[a.id]&&a.f(g)){S.ach[a.id]=Date.now();S.money+=a.r;out.push(a)}});
+  if(out.length){save();refreshTop()}
+  return out;
+}
+function achNow(){achCheck(null).forEach(function(a,i){setTimeout(function(){toast(a.n)},i*2400)})}
+var _er=endRun;
+endRun=function(q){
+  var g=G,was=!!(g&&g.banked);_er(q);
+  if(g&&!was&&g.banked){
+    g.chalWin=false;
+    if(S.chal&&!S.chal.done&&g.sc>S.chal.s){S.chal.done=1;S.money+=500;S.chalWin=(S.chalWin||0)+1;g.chalWin=true}
+    g.newAch=achCheck(g);save();refreshTop();
+  }
+};
+var _so=showOver;
+showOver=function(){
+  _so();
+  var g=G,box=$('#ovAch');box.innerHTML='';var n=0;
+  if(g&&g.chalWin){box.appendChild(el('div','','Challenge jeet liya! +Rs 500'));n++}
+  ((g&&g.newAch)||[]).forEach(function(a){
+    var row=el('div','');row.appendChild(el('span','','Achievement:'));row.appendChild(document.createTextNode(' '));row.appendChild(el('b','',a.n));row.appendChild(el('span','',' +Rs '+fmt(a.r)));box.appendChild(row);n++;
+  });
+  box.hidden=!n;
+};
+
+/* skins */
+var SK=[
+ {n:'Original',p:0},
+ {n:'Sabz Hilali',p:5000,top:'#0a7a3a',bot:'#ffffff'},
+ {n:'Neela Jaan',p:3000,top:'#2a63e0',bot:'#1d2a4a'},
+ {n:'Shalwar Kameez',p:5000,top:'#f3efe6',bot:'#e6dfd0'},
+ {n:'Gulabi Neon',p:6000,top:'#ff3d81',bot:'#2b1a3a'},
+ {n:'Sunset',p:6000,top:'#ff7a1a',bot:'#3a2a6a'},
+ {n:'Kala Ninja',p:8000,top:'#3a3f4d',bot:'#1c1f28'},
+ {n:'Shahi Jamni',p:10000,top:'#7b3fe4',bot:'#f1d36b'},
+ {n:'Sunehri',p:20000,top:'#e8b923',bot:'#fff1b8'}
+];
+var RK=[
+ {n:'Sabz',p:0,a:'#2fb35a',b:'#168c42'},
+ {n:'Peeli Taxi',p:3000,a:'#ffd23a',b:'#d9a40f'},
+ {n:'Laal',p:4000,a:'#e0452f',b:'#a52a18'},
+ {n:'Neeli',p:4000,a:'#3a8de8',b:'#1d5bb0'},
+ {n:'Gulabi',p:5000,a:'#ff6fa5',b:'#d23d79'},
+ {n:'Kala Gold',p:12000,a:'#3a3a3f',b:'#17171a'}
+];
+var SKPREV=null;
+function skinLook(ch){
+  var id=(SKPREV!==null)?SKPREV:(S.skSel||0);
+  if(!id||!SK[id]||ch!==CHARS[S.sel])return ch.look;
+  var k=ch.__sk||(ch.__sk={});
+  if(!k[id])k[id]=Object.assign({},ch.look,{top:SK[id].top,bot:SK[id].bot});
+  return k[id];
+}
+function rkc(){return RK[S.rkSel||0]||RK[0]}
+function skBuy(kind,i){
+  var arr=kind==='sk'?'skOwn':'rkOwn',sel=kind==='sk'?'skSel':'rkSel',p=(kind==='sk'?SK:RK)[i].p;
+  S[arr]=S[arr]||[0];
+  if(S[arr].indexOf(i)<0){
+    if(S.money<p){try{SFX.no()}catch(e){}toast('Paise kam hain');return}
+    S.money-=p;S[arr].push(i);try{SFX.buy()}catch(e){}
+  }
+  S[sel]=i;save();refreshTop();renderShop();achNow();
+}
+function skinShop(L){
+  var ch=CHARS[S.sel];
+  L.appendChild(el('p','muted','Kapde aur rickshaw ka rang badlo. Kapde aapke chune hue character par lagte hain.'));
+  L.appendChild(el('h3','','Kapde'));
+  SK.forEach(function(s,i){
+    var own=(S.skOwn||[0]).indexOf(i)>=0,on=(S.skSel||0)===i,c=el('div','card item');
+    var cv=document.createElement('canvas');cv.width=112;cv.height=144;cv.style.cssText='width:56px;height:72px;flex:none;border-radius:12px;background:#0b2a26';
+    SKPREV=i;try{drawChar(cv.getContext('2d'),ch,56,128,104,0.6,'run')}catch(e){}SKPREV=null;
+    c.appendChild(cv);
+    var gr=el('div','grow');gr.appendChild(el('div','nm',s.n));gr.appendChild(el('div','ds',own?'Aapke paas hai':'Rs '+fmt(s.p)));c.appendChild(gr);
+    var b=el('button','btn sm',on?'Pehna hua':own?'Pehno':'Kharido');if(on)b.disabled=true;
+    b.addEventListener('click',function(){skBuy('sk',i)});c.appendChild(b);L.appendChild(c);
+  });
+  L.appendChild(el('h3','','Rickshaw ka rang'));
+  RK.forEach(function(s,i){
+    var own=(S.rkOwn||[0]).indexOf(i)>=0,on=(S.rkSel||0)===i,c=el('div','card item');
+    var bd=el('div','badge','');bd.style.background='linear-gradient(135deg,'+s.a+','+s.b+')';c.appendChild(bd);
+    var gr=el('div','grow');gr.appendChild(el('div','nm',s.n));gr.appendChild(el('div','ds',own?'Aapke paas hai':'Rs '+fmt(s.p)));c.appendChild(gr);
+    var b=el('button','btn sm',on?'Laga hua':own?'Lagao':'Kharido');if(on)b.disabled=true;
+    b.addEventListener('click',function(){skBuy('rk',i)});c.appendChild(b);L.appendChild(c);
+  });
+}
+
+/* profile extras */
+function profExtra(){
+  var v=$('#v-prof'),first=v.children[2]||null;
+  function add(c){v.insertBefore(c,first)}
+  var c1=el('div','card list');c1.style.gap='8px';
+  c1.appendChild(el('h3','','Dost ko challenge'));
+  c1.appendChild(el('p','muted','Apna best score dost ko bhejo. Woh isse zyada karega to usko Rs 500 milenge.'));
+  var row=el('div','shr'),b1=el('button','btn sm ghost','Share'),b2=el('button','btn sm ghost','WhatsApp');
+  b1.addEventListener('click',function(){doShare(S.best)});b2.addEventListener('click',function(){doWa(S.best)});
+  row.appendChild(b1);row.appendChild(b2);c1.appendChild(row);add(c1);
+  var c2=el('div','card list');c2.style.gap='8px';
+  var inf=lsInfo();
+  c2.appendChild(el('h3','','Roz ka inaam'));
+  c2.appendChild(el('p','muted','Streak: '+(S.ls&&S.ls.n?(inf.claimed?inf.n:(S.ls.d===dayKeyOff(-1)?S.ls.n:0)):0)+' din'));
+  var rw=el('div','shr'),b3=el('button','btn sm',inf.claimed?'Dekho':'Inaam lo'),b4=el('button','btn sm ghost','Kaise khelein');
+  b3.addEventListener('click',lgOpen);b4.addEventListener('click',function(){tutShow(null)});
+  rw.appendChild(b3);rw.appendChild(b4);c2.appendChild(rw);add(c2);
+  var c3=el('div','card list');c3.style.gap='8px';
+  var done=ACH.filter(function(a){return S.ach&&S.ach[a.id]}).length;
+  var h=el('h3','','Achievements');h.appendChild(document.createTextNode(' '));h.appendChild(el('span','muted',done+'/'+ACH.length));c3.appendChild(h);
+  ACH.forEach(function(a){
+    var on=!!(S.ach&&S.ach[a.id]),it=el('div','item ach'+(on?' on':''));
+    var bd=el('div','badge',on?'\u2713':'?');bd.style.background=on?'#168c42':'#33483f';it.appendChild(bd);
+    var gr=el('div','grow');gr.appendChild(el('div','nm',a.n));gr.appendChild(el('div','ds',a.d));it.appendChild(gr);
+    it.appendChild(el('span','price','Rs '+fmt(a.r)));c3.appendChild(it);
+  });
+  add(c3);
+}
+var _rp=renderProfile;renderProfile=function(){_rp();profExtra()};
 /* ---------- toast ---------- */
 var toastT=0;
 function toast(t){var e=$('#gtoast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove('on')},2200)}
@@ -944,7 +1209,7 @@ function limb(c,x1,y1,x2,y2,w,col){c.strokeStyle=col;c.lineWidth=w;c.lineCap='ro
 
 /* character model, seen from behind. h = full height in px, fy = foot y */
 function drawChar(c,ch,x,fy,h,ph,pose){
-  var L=ch.look; c.save(); c.translate(x,fy);
+  var L=skinLook(ch); c.save(); c.translate(x,fy);
   if(pose==='slide'){c.scale(1.18,0.52)}
   var sw=Math.sin(ph), sw2=-sw;
   if(pose==='jump'){sw=0.9;sw2=-0.5}
@@ -1013,7 +1278,7 @@ function drawRickshaw(c,ch,x,fy,h,ph,flash){
     c.strokeStyle='#4a4038';c.lineWidth=h*0.02;c.beginPath();var o=(ph*2)%1;c.moveTo(s*w*0.5,-h*0.34+o*h*0.06);c.lineTo(s*w*0.5,-h*0.04);c.stroke();
   });
   // body panel
-  var g=c.createLinearGradient(0,-h*0.62,0,-h*0.12);g.addColorStop(0,'#2fb35a');g.addColorStop(1,'#168c42');
+  var g=c.createLinearGradient(0,-h*0.62,0,-h*0.12);g.addColorStop(0,rkc().a);g.addColorStop(1,rkc().b);
   c.fillStyle=g;rr(c,-w*0.45,-h*0.62,w*0.9,h*0.5,h*0.1);c.fill();
   c.fillStyle='#ffd25a';rr(c,-w*0.45,-h*0.3,w*0.9,h*0.07,h*0.03);c.fill();
   c.fillStyle='#d2145a';for(var i=0;i<5;i++){c.beginPath();c.arc(-w*0.32+i*w*0.16,-h*0.45,h*0.045,0,6.283);c.fill()}
@@ -1277,7 +1542,7 @@ function useRick(){
   if(S.rick>0){S.rick--}
   else if(S.chai>=RICK_CHAI){S.chai-=RICK_CHAI;viaChai=true;hudChai=-1}
   else{SFX.no();toast('Rickshaw khatam! '+RICK_CHAI+' Chai ya shop se kharido');return}
-  dcAdd('rick',1);save();G.rick=10+perk('rick');SFX.rick();G.shake=.4;banner('Rickshaw!',viaChai?RICK_CHAI+' Chai kharch hui':'Sab kuch tor do');updateHud(true);
+  dcAdd('rick',1);S.rku=(S.rku||0)+1;save();G.rick=10+perk('rick');SFX.rick();G.shake=.4;banner('Rickshaw!',viaChai?RICK_CHAI+' Chai kharch hui':'Sab kuch tor do');updateHud(true);
 }
 var cvEl=$('#cv');
 cvEl.addEventListener('pointerdown',function(e){e.preventDefault();ac();P={x:e.clientX,y:e.clientY,t:performance.now(),done:false};try{cvEl.setPointerCapture(e.pointerId)}catch(_){}});
@@ -1860,7 +2125,7 @@ function show(v){
   ({home:renderHome,shop:renderShop,chars:renderChars,event:renderEvent,board:renderBoard,prof:renderProfile})[v]();
 }
 $$('.nav button').forEach(function(b){b.addEventListener('click',function(){ac();show(b.dataset.v)})});
-$('#playBtn').addEventListener('click',function(){ac();a2hsHide();if(!S.name){askName(true);return}startRun()});
+$('#playBtn').addEventListener('click',function(){ac();a2hsHide();if(!S.name){askName(true);return}tutGate(startRun)});
 function askName(first){
   var ui=$('#nameUI'),inp=$('#nameFirst');ui.hidden=false;inp.value=S.name||'';
   $('#nameTitle').textContent=first?'Apna naam likho':'Naam badlo';
@@ -1922,9 +2187,10 @@ function renderHome(){
 function shopCard(){return `<div class="card item"></div>`}
 function renderShop(){
   var v=$('#v-shop');
-  v.innerHTML=`<h2>Shop</h2><div class="tabs" role="tablist"><button role="tab" data-t="rick" aria-selected="`+(shopTab==='rick')+`">Rickshaw</button><button role="tab" data-t="boost" aria-selected="`+(shopTab==='boost')+`">Boosts</button></div><div class="list" id="shopList"></div>`;
+  v.innerHTML=`<h2>Shop</h2><div class="tabs" role="tablist"><button role="tab" data-t="rick" aria-selected="`+(shopTab==='rick')+`">Rickshaw</button><button role="tab" data-t="boost" aria-selected="`+(shopTab==='boost')+`">Boosts</button><button role="tab" data-t="skin" aria-selected="`+(shopTab==='skin')+`">Skins</button></div><div class="list" id="shopList"></div>`;
   $$('.tabs button',v).forEach(function(b){b.addEventListener('click',function(){shopTab=b.dataset.t;renderShop()})});
   var L=$('#shopList',v);
+  if(shopTab==='skin'){skinShop(L);return}
   if(shopTab==='rick'){
     var info=document.createElement('p');info.className='muted';info.textContent='Run ke dauran double tap karo. Rickshaw 10 second tak sab kuch tor deti hai. Aapke paas abhi '+S.rick+' hain.';L.appendChild(info);
     var cc=document.createElement('div');cc.className='card item';
@@ -2142,10 +2408,12 @@ setInterval(function(){try{if(!inGame&&(cur==='event'||cur==='home')){if(cur==='
 
 /* ---------- auto update ---------- */
 var WHATS_NEW=[
- ['Farhan Developer','Farhan ab sabse taqatwar: Root Access ability. Price Rs 250,000.'], ['Profile','Board ke saath nayi Profile tab: photo, naam, username aur password badlo (purana password zaroori), saari settings ek jagah.'],
- ['Podium','Leaderboard mein top 3 ab podium par dikhte hain.'],
- ['Language','Settings mein Roman Urdu ya English chuno.'],
- ['Record dekho','Run ke dauran upar kone mein leaderboard ke top score wale ki photo, naam aur score dikhta hai, aur kitna score baaki hai. Record toota to alert aata hai.']
+ ['Roz ka inaam','Har din game kholo aur inaam lo. 7 din ka streak poora karo to bara inaam.'],
+ ['Skins','Shop mein Skins tab: kapde aur rickshaw ka rang badlo.'],
+ ['Achievements','15 achievements, har ek par inaam. Profile mein dekho.'],
+ ['Dost ko challenge','Apna score WhatsApp ya link se bhejo. Dost harayega to usko Rs 500 milenge.'],
+ ['Tutorial','Pehli baar khelne par chhota sa guide. Profile se dobara dekh sakte ho.'],
+ ['Leaderboard hifazat','Fake score ab leaderboard par nahi chalenge.']
 ];
 function seenGet(){try{return localStorage.getItem('bsb_seen')}catch(e){return null}}
 function seenSet(){try{localStorage.setItem('bsb_seen',BUILD)}catch(e){}}
@@ -2158,7 +2426,7 @@ function showWhats(force){
 }
 $('#newOk').addEventListener('click',function(){$('#newUI').hidden=true;seenSet()});
 function maybeWhats(){
-  if(inGame||!S.name||cur!=='home'||!$('#newUI').hidden||!$('#updUI').hidden||!$('#nameUI').hidden||!$('#a2hs').hidden||!$('#accAsk').hidden||!$('#accUI').hidden)return;
+  if(inGame||!S.name||cur!=='home'||!$('#newUI').hidden||!$('#updUI').hidden||!$('#nameUI').hidden||!$('#a2hs').hidden||!$('#accAsk').hidden||!$('#accUI').hidden||!$('#loginUI').hidden||!$('#tutUI').hidden)return;
   var s=seenGet();
   if(s===BUILD)return;
   if(s===null&&S.runs===0){seenSet();return}
