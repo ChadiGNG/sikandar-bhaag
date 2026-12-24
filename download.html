@@ -24,6 +24,8 @@ h1{margin:6px 0 0;font-size:clamp(30px,9vw,44px);line-height:1.05;letter-spacing
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b8760b}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:2px solid var(--line);font-size:16px;padding:13px 16px}
 .btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.live{margin:0;text-align:center;font-weight:800;color:var(--ink)}.live[hidden]{display:none}.live i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#34d27b;margin-right:7px;box-shadow:0 0 0 0 #34d27b88;animation:pulse 1.6s infinite}.live b{color:var(--gold);font-size:20px;font-variant-numeric:tabular-nums}
+@keyframes pulse{70%{box-shadow:0 0 0 9px #34d27b00}100%{box-shadow:0 0 0 0 #34d27b00}}
 .meta{margin:0;text-align:center;color:var(--muted);font-size:13px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
 .card h2{margin:0 0 10px;font-size:18px}
@@ -56,6 +58,7 @@ footer{text-align:center;color:var(--muted);font-size:13px}
     <span aria-hidden="true">&#11015;</span> Android ke liye Download
   </a>
   <p class="meta" id="meta">Android APK &middot; free</p>
+  <p class="live" id="live" hidden><i></i><b id="liveN">0</b> log download kar chuke hain</p>
 
   <a class="btn ghost" href="index.html">Browser mein abhi khelo (PC ya phone)</a>
 
@@ -96,6 +99,7 @@ footer{text-align:center;color:var(--muted);font-size:13px}
 var APK_URL='BhaagSikandarBhaag.apk';   // repo mein file ka naam, ya poora link (GitHub Releases / Drive direct link)
 var APK_SIZE='';                        // jaise '9 MB' (khali chhod sakte ho)
 var APK_VER='1.11';                     // APK ka version
+var SB_URL='https://ywegqfqksgzdfqozkthz.supabase.co',SB_KEY='sb_publishable_Bc8yXbjxioRal_k6WM-TNg_VkOoWus0';
 /* ========================= */
 (function(){
   var a=document.getElementById('dl');
@@ -104,6 +108,26 @@ var APK_VER='1.11';                     // APK ka version
   if(/iPhone|iPad|iPod/i.test(ua)){document.getElementById('ios').style.display='block';a.style.display='none';document.getElementById('meta').style.display='none'}
   document.getElementById('meta').textContent='Android APK'+(APK_SIZE?' \u00b7 '+APK_SIZE:'')+' \u00b7 version '+APK_VER+' \u00b7 free';
   document.getElementById('ver').textContent='v'+APK_VER;
+})();
+/* live download counter */
+(function(){
+  var box=document.getElementById('live'),nEl=document.getElementById('liveN'),shown=-1;
+  function rpc(fn,keep){return fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',keepalive:!!keep,headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:'{}'}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+  function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+  function show(n){
+    n=Number(n);if(!isFinite(n))return;box.hidden=false;
+    if(shown<0||n<=shown||document.hidden){nEl.textContent=fmt(n);shown=n;return}
+    var from=shown,t0=performance.now();shown=n;
+    (function step(t){var k=Math.min(1,(t-t0)/700);nEl.textContent=fmt(Math.round(from+(n-from)*k));if(k<1)requestAnimationFrame(step)})(t0);
+  }
+  function poll(){if(document.hidden)return;rpc('dl_count').then(show).catch(function(){})}
+  poll();setInterval(poll,8000);document.addEventListener('visibilitychange',poll);
+  document.getElementById('dl').addEventListener('click',function(){
+    var last=0;try{last=+localStorage.getItem('bsb_dl')||0}catch(e){}
+    if(Date.now()-last<6*3600*1000)return;
+    try{localStorage.setItem('bsb_dl',String(Date.now()))}catch(e){}
+    rpc('dl_bump',true).then(show).catch(function(){});
+  });
 })();
 </script>
 </body>
